@@ -1,0 +1,15 @@
+<!--
+  Aegis manifest example — copy to <app>.aegis and uncomment ONLY the credentials the app uses.
+  Remove this file / pass no --aegis to package-deb.sh if the app needs none.
+
+  GRP::video      - video playback via DSP (zero-copy) and Camera
+  Location        - Qt Positioning (PositionSource / QGeoPositionInfoSource)
+  TrackerReadAccess - Qt Contacts (read-only) and Qt Document Gallery
+
+<aegis>
+  <request>
+    <credential name="Location" />
+    <for path="/opt/hello-qt5/bin/hello-qt5" />
+  </request>
+</aegis>
+-->

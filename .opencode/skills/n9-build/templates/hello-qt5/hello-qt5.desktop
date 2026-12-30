@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Hello N9
+Exec=/opt/hello-qt5/bin/hello-qt5
+Icon=/usr/share/icons/hicolor/80x80/apps/hello-qt580.png
+X-Window-Icon=
+X-HildonDesk-ShowInToolbar=true
+X-Osso-Type=application/x-executable

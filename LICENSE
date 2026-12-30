@@ -1,0 +1,41 @@
+MIT License
+
+Copyright (c) 2026 n9_build_design contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+---------------------------------------------------------------------------
+Third-party notices
+
+- Nokia, Nokia N9, MeeGo, Harmattan, Nokia Pure and Ovi are trademarks and/or
+  copyrighted works of Nokia Corporation and/or its subsidiaries. This project
+  is not affiliated with or endorsed by Nokia.
+- Qt is a trademark of The Qt Company Ltd. and/or its subsidiaries.
+- `.opencode/skills/n9-build/references/qt5-harmattan-developing.md` is a copy
+  of `docs/developing.md` from https://github.com/zsavajji/qt5-harmattan
+  (MIT-licensed project scripts, mkspec, CMake files and docs; the Qt modules
+  and patches remain under their own licences).
+- The design references are original summaries/notes distilled from Nokia's
+  published UX Guidelines, Icon Guidelines, Launcher Icon Creation Kit and
+  CoreUI Toolkit. Nokia's fonts, artwork, PDFs, Adobe Illustrator/Photoshop
+  files and firmware are NOT redistributed in this repository; download them
+  from the official mirrors linked in the skills and respect Nokia's rights.
+- Other tools, packages and links mentioned (WunderWungiel TLS patch, OpenRepos,
+  n9.mpw.sh, mt-components, harmattan-toolchain, etc.) remain under their own
+  licences and copyrights.

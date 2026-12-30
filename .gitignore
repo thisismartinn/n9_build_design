@@ -1,0 +1,17 @@
+# macOS / OS cruft
+.DS_Store
+Thumbs.db
+__MACOSX/
+
+# build artefacts
+build/
+deb/
+*.deb
+*.o
+*.so
+*.a
+
+# editors
+.idea/
+.vscode/
+*.swp
