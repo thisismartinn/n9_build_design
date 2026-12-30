@@ -2,7 +2,7 @@
 name: N9 Harmattan Design (UX & UI)
 description: Use when designing, reviewing, wireframing, or implementing UI/UX for the Nokia N9 / N950 (MeeGo 1.2 Harmattan) — Harmattan swipe model, PageStackWindow/com.nokia.meego 2.0 components, Meltemi (mt-components) widgets, 480×854 layouts, icons, typography, motion, haptics, performance budgets (SGX530 / 1 GB), and design reviews of QML screens.
 metadata:
-  version: "1.5.0"
+  version: "1.6.0"
 ---
 
 # Designing great apps for the Nokia N9 (MeeGo Harmattan)
@@ -21,15 +21,16 @@ Default implementation stack: Qt 5.15 Harmattan (`import QtQuick 2.0`,
 | File | Content |
 |---|---|
 | `references/ux-guidelines.md` | Nokia N9 UX Guidelines distilled: guiding principles, the Swipe, Home views (Events / Applications / Open Applications), screen anatomy, colour-coding, motion + source links. |
-| `references/typography-and-visual.md` | **Nokia Pure Text type scale + line heights**, spacing/geometry constants (16 px margin, header 72/46 px, list rows 64/80 px, button spacing 6 px), highlight-colour rules, theme/inverted, visual principles, logos, assets. |
-| `references/iconography.md` | **Exact icon specs**: launcher 80×80 / 78×78 squircle / 54×54 focal zone, in-app 64×64 / 40×40 container / 32×32 inner box / 30° rotation / 3 px strokes, toolbar icon rules, AI/PSD template workflow. |
+| `references/typography-and-visual.md` | **Nokia Pure Text type system**: complete size ladder (`FONT_XLARGE 32 … FONT_XXSMALL 16`), role matrix (header 32L, list title 26 Bold, subtitle/field label 22 Light, button 22 Bold, tab 24 N→Bold, body 24 Light), line heights (24→32, 32→42, ×1.3), elision/casing/RTL/l10n rules, **colour tokens** (`#191919` / `#a6a8ab` / `#e0e1e2` / `#4591ff` / `#b2b2b4`; inverted `#fff` / `#8c8c8c` / `#000`), accent/highlight system, typography Do/Don't. |
+| `references/layout.md` | **Full layout & geometry spec**: canvas 480×854 / 854×480, system layers, vertical structure (header 72/46, input header 80, toolbar & tab bar 72/56, overlay 56, ToolIcon 80×76/64), spacing scale 2/4/6/8/12/16/24, buttons 322×51, field 52, rows 64/80, avatars 64/80, icons 32/48, sheet header 72/64, screen templates (list, detail, settings, sheet, grid), landscape rules, keyboard/overlay/banner layout, QML anchors. |
+| `references/iconography.md` | **Icon system**: launcher 80×80 / 78×78 squircle / 54×54 focal zone; in-app 64×64 / 40×40 container / 32×32 inner box / 30° / 3 px strokes; toolbar 40×40 glyph in an 80×76 P / 80×64 L ToolIcon; **sizes & slots table**; how `ToolIcon` resolves `iconId` (`icon-m-…` + `-white/-selected/-dimmed`); **full 75 built-in `toolbar-*` iconId inventory**; instance rules; AI/PSD template workflow; icon Do/Don't. |
 | `references/patterns-and-copy.md` | Navigation structures, backstack, dialogues & menus rules (option order, Query/Generic/Action Menu), sheets, saving/confirmation, empty states, error handling, launch image timings, spinners, search, text input, **deleting, multiple selection, full screen**, **tone & language with do/don't examples**. |
 | `references/core-ui-framework.md` | Platform behaviours: overall UI model, lock screen, Quick Launcher, deep links (Back→**Up**), single-instance overwrite, Installations, Accounts/SSO, Application settings (real-time, no Save), Sharing, Transfer Manager + what a Qt 5 app must do instead. |
 | `references/visual-aesthetic.md` | **What the N9 actually looks like** — distilled after viewing 117 guideline images: light "blanco" vs inverted/black moods, squircle+capsule shape language, gradients/gloss/light source, palette & accent system, component looks (buttons, switches, checkboxes, fields, spinner, progress bar, tabs, toolbar, dialogs, sheets, keyboard, picker, launch image, empty state), plus a quick "does it look Harmattan?" test. |
 | `references/coreui-toolkit.md` | **CoreUI Toolkit 1.6.0 unpacked and viewed** — Nokia Pure Text v1.12 (3 TTFs), 8 AI spec boards (A tools/tabs 72/56 px, B list items, C buttons/controls, D headers 72/64 px, E sheet 72/64 px, F text input/editor, G dialogs/menus, H colour story & templates), exact measurements, states, accent-colour map, Adobe template layer names, preview/export tips. |
 | `references/components-and-patterns.md` | Supported QML components (`com.nokia.meego 2.0` + `QtQuickComponents.Mt`), verified imports/snippets, page/list/settings/dialog patterns, theme/typography, orientation, haptics. |
 | `references/do-dont.md` + `assets/do-dont/` | **Concrete Do / Don't visual examples**: two well-made chat screens (`do-chat-list.png`, `do-chat-view.png`) broken down element-by-element, plus six real "don't" screens (crowded compose bar & gradient "Offline · Retry" pill photo, giant ALL-CAPS titles, tinted background + header Refresh pill, clipped Verify buttons + white textarea slab, cramped settings + giant slider knob, colliding settings rows) with the exact QML fixes. |
-| `references/checklists.md` | Screen-spec template (ASCII wireframe), 30-point design-review checklist, anti-patterns, sign-off rubric. |
+| `references/checklists.md` | Screen-spec template (ASCII wireframe), 31-point design-review checklist, anti-patterns, sign-off rubric. |
 
 ## 1. The five principles (Nokia's own)
 
@@ -84,6 +85,12 @@ Default implementation stack: Qt 5.15 Harmattan (`import QtQuick 2.0`,
 └─────────────────────────────┘
 ```
 
+- **Layout constants at a glance** (portrait; landscape in brackets; full spec in `layout.md`):
+  margin **16 px**; padding scale **2 / 4 / 6 / 8 / 12 / 16 / 24**; **header 72 (46) px**,
+  text-input header 80 px; **toolbar 72 (56) px** (icons; compact/text & content overlay 56 px);
+  **ToolIcon 80×76 (80×64) px**, glyph 40×40; **tab bar 72 (56) px**; **buttons 322×51 px**,
+  column gap 6 px; **text field 52 px**; **list rows 80 / 64 px**; avatars 64/80 px; icons 32 px
+  default / 48 px large; launcher 80×80; status bar system-drawn.
 - **Navigation hierarchy ≤ 2–3 levels** (list → detail → action dialog). Deep trees belong in
   a Menu or a flat list.
 - **Toolbars:** `ToolBarLayout` + `ToolIcon` with `iconId` (e.g. `"toolbar-back"`,

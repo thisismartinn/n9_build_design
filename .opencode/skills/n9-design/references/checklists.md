@@ -40,7 +40,7 @@ Copy: <tone check: human, short, polite, friendly, switched-on; qsTr()>
 Localisation: <30–50 % extra width; long-string test>
 ```
 
-## B. Design review checklist (30 points)
+## B. Design review checklist (31 points)
 
 | # | Check | Pass condition |
 |---|---|---|
@@ -74,6 +74,7 @@ Localisation: <30–50 % extra width; long-string test>
 | 28 | **Full screen, accounts, settings, transfers, sharing** | Full screen: controls hidden, tap reveals overlay, overlay times out after 5 s, clear exit/Swipe (or paused-state control + cue for games). Settings: real-time apply, no Save, grouped with dividers, no duplicates of in-UI controls. Sharing/multi-file actions in Action Menu; transfers show progress + cancel + failure state (system APIs absent on Qt 5 → in-app fallback). Quick Launcher/Lock Screen untouched. |
 | 29 | **CoreUI toolkit / aesthetic fidelity** | Compare against the CoreUI 1.6 boards (light + dark, magenta = accent stand-in) and the real screenshots: toolbar 72 px (compact/text 56 px); sheet headers 72/64 px; headers 72/64 px; squircle+capsule shapes; one accent on the colour-story elements only; no Material/iOS/Holo look. Quick checks from `visual-aesthetic.md` §7 pass. |
 | 30 | **Do/Don't concrete pass** | Compared with `references/do-dont.md` + `assets/do-dont/`: accent header with Light-32 title, sections with right-aligned headings/hairlines, squircle avatars, Bold-26/Light-22 rows with `…`, time + capsule badge, quiet accent bars (Do list); bubbles/ticks/reply bar/reaction/voice + single white capsule composer (Do chat view). None of: giant ALL-CAPS titles, ad-hoc mixed-shape control rows, gradient "Offline · Retry" banner, tinted background, off-brand accent, clipped buttons/text, oversized slider knobs, colliding settings rows, floating chevrons, header "Refresh" pill, mixed avatar shapes. |
+| 31 | **Exact layout & typography constants** | Uses the Qt Components constants (see `layout.md`, `typography-and-visual.md`): margin 16; padding tokens 2/4/6/8/12/16/24; header 72 portrait / 46 landscape (text-input 80); toolbar & tab bar 72 portrait / 56 landscape+compact; ToolIcon 80×76 P / 80×64 L with 40×40 glyph; buttons 322×51 with 6 px column gap; field 52 px; rows 64/80; avatars 64/80; icons 32/48; type sizes only from {16,18,20,22,24,26,28,32} — 32 Light header, 26 Bold list title, 22 Light subtitle, 22 Bold buttons, 24 tab labels (Bold when checked); line height ×1.3; theme colour tokens only; icons from the 75 built-in `toolbar-*` ids or custom 40×40 monochrome assets (no invented ids). |
 
 ## C. Anti-patterns (reject on sight)
 
@@ -101,7 +102,7 @@ Localisation: <30–50 % extra width; long-string test>
 ## D. Sign-off rubric (score before implementing)
 
 - **Must pass:** 1, 2, 3, 4, 11, 13, 15, 18, 19, 22, 24, 25.
-- **Should pass:** 5–10, 12, 14, 16, 17, 20, 21, 23, 26, 27, 28, 29, 30.
+- **Should pass:** 5–10, 12, 14, 16, 17, 20, 21, 23, 26, 27, 28, 29, 30, 31.
 - Any "must pass" failure = redesign that screen before writing QML.
 
 ## E. Source quick links for reviewers

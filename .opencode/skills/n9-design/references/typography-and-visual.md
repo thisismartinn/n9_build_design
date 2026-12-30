@@ -151,3 +151,128 @@ list items, buttons/controls, headers/dividers, sheet, text input/editor, dialog
 story). Install the TTFs for mockups only — they are Nokia's, don't redistribute. See
 `coreui-toolkit.md` for every board's contents and measured sizes (toolbar 72/56 px, sheet header
 72/64 px, etc.).
+
+---
+
+# Typography & colour — full spec (Qt Components constants + usage)
+
+Source: Nokia **Qt Components for MeeGo** `src/meego/UIConstants.js`,
+`style/ToolButtonStyle.qml`, `style/TabButtonStyle.qml`, `style/ButtonStyle.qml` and docs
+(`nemomobile/qt-components`, Nokia BSD-licensed; same family as the `com.nokia.meego 2.0`
+components). These are the real constants behind the components; use them instead of inventing
+numbers.
+
+## 1. Font family & weights
+
+- **Nokia Pure Text** — files `NokiaPureText.ttf` (Regular), `NokiaPureTextBold.ttf`,
+  `NokiaPureTextLight.ttf` (v1.12, CoreUI zip). In Qt/QML the family is **`Nokia Pure Text`**
+  with `font.weight: Font.Light / Font.Normal / Font.Bold` (the Light face is exposed via weight
+  in the theme; never set a different `font.family`).
+- On-device: system font, already installed; in mockups install the TTFs from the CoreUI zip.
+- Fallback/custom: a brand display font is permitted only if applied consistently across the
+  whole app (Nokia rule) — never mix two text families in one screen. Don't ship Nokia Pure TTFs
+  in your package; don't relicense them.
+
+## 2. The complete size ladder (`UIConstants.js`)
+
+| Token | px | Typical use |
+|---|---|---|
+| `FONT_XLARGE` | 32 | page header / view title (Light), query-dialog title, empty-state headline |
+| `FONT_LARGE` | 28 | sub-header / big numbers, large list emphasis |
+| `FONT_SLARGE` | 26 | **list-item title (Bold)**, sheet/list section title |
+| `FONT_DEFAULT` | 24 | **body text (Light)**, tab labels (Normal → Bold when selected), input text, sheet header title, dialog body |
+| `FONT_LSMALL` | 22 | **list subtitle / preview (Light)**, field label (Light), **button labels (Bold)**, toolbar text buttons (Bold) |
+| `FONT_SMALL` | 20 | timestamps, metadata, captions, inline helper text |
+| `FONT_XSMALL` | 18 | group headers (Bold), minor meta, count bubbles |
+| `FONT_XXSMALL` | 16 | smallest legal text: micro badges, dense counters — avoid for reading text |
+
+Rules: pick sizes only from this ladder (16/18/20/22/24/26/28/32); **never below 16 px**; body
+text is 24, not 14–16; bold is for titles/actions only; Light for body and headers.
+
+## 3. Role matrix (what to use where)
+
+| Element | Size / weight | Colour (light theme / inverted) |
+|---|---|---|
+| Page / view header title | 32 Light, 1 line, `elide` | primary text (theme foreground) |
+| Group / section header | 18 Bold (sometimes grey) | secondary text |
+| List title | 26 Bold, 1 line, `elide: Text.ElideRight` | primary |
+| List subtitle / preview | 22 Light, 1–2 lines, elide on line 2 | secondary (`#a6a8ab` light / `#8c8c8c` dark) |
+| List meta / time / caption | 18–20 Light | secondary; accent only for unread |
+| Button label | 22 Bold, `Font.MixedCase` | per button style (dark on light, white on accent) |
+| Toolbar text button | 22 Bold | theme |
+| Tab label | 24 Normal; **Bold when checked** | theme; selected emphasised |
+| Text field text | 24 (theme text font) | primary; hint = secondary |
+| Field label / placeholder | 22 Light | secondary |
+| Dialog title (Query) | 32 Light, centred | primary (white on dark overlay) |
+| Dialog body | 24 Light, centred, wraps | secondary/primary |
+| Sheet button | 22 Bold | Cancel = neutral capsule, verb = accent |
+| Empty-state headline | 32–40 Light, 2–3 lines centred | primary/secondary on dark empty state |
+| Helper / error / footnote | 18–20 Light | secondary; error = red/orange |
+
+## 4. Line height, wrapping, elision, casing
+
+- **Line heights (PR1.2+):** 24 px text → **32 px** line height; 32 px text → **42 px**. For
+  wrapped multi-line labels set `lineHeightMode: Text.FixedHeight; lineHeight: font.pixelSize * 1.3`
+  (24 × 1.3 ≈ 32, 32 × 1.3 ≈ 42).
+- **Single-line titles/labels:** `maximumLineCount: 1; elide: Text.ElideRight`. Never wrap a
+  header or list title over two lines (the "giant ALL-CAPS wrapped title" is the anti-example in
+  `do-dont.md`).
+- **Two-line list previews** (inbox style): `wrapMode: Text.Wrap` (or WordWrap),
+  `maximumLineCount: 2`, `elide: Text.ElideRight` (on the 2nd line).
+- **Truncation glyph:** `…` is added by Qt at the elide; **don't** put `...` in the string. In
+  active-process labels ("Loading", "Saving") never use dots either — dots mean truncation/more.
+- **Casing:** `Font.MixedCase` everywhere (button labels, tabs, titles). Use sentence case for
+  copy and titles ("All chats", "Sync method"); **never** `Font.AllUppercase` (the long all-caps title
+  screen in `do-dont.md`). Product names/acronyms stay as branded.
+- **Alignment:** body text left; single-line list items left with right-aligned meta column;
+  dialog/empty-state text centred; numbers in lists right-aligned.
+- **Emphasis:** one Bold title + one Light subtitle per row; avoid bold inside bold; links use
+  the accent colour, not underline by default.
+
+## 5. Colour tokens (Qt Components `UIConstants.js`)
+
+| Token | value | meaning |
+|---|---|---|
+| `COLOR_FOREGROUND` | `#191919` | primary text, light theme |
+| `COLOR_SECONDARY_FOREGROUND` | `#a6a8ab` | subtitles, previews, meta (light) |
+| `COLOR_BACKGROUND` | `#E0E1E2` | component canvas constant (surfaces in the UI read near-white/light grey in screenshots) |
+| `COLOR_SELECT` | `#4591ff` | stock selection/selection highlight (apps use their own accent per the colour story) |
+| `COLOR_DISABLED_FOREGROUND` | `#b2b2b4` | disabled text (light) |
+| `COLOR_INVERTED_FOREGROUND` | `#ffffff` | primary text, inverted theme |
+| `COLOR_INVERTED_SECONDARY_FOREGROUND` | `#8c8c8c` | secondary text, inverted |
+| `COLOR_INVERTED_BACKGROUND` | `#000000` | inverted canvas |
+| button tokens | fg `#000000` (light) / `#ffffff` (dark) / secondary `#8c8c8c` / disabled `#B2B2B4` / background `#000000` | component button styling |
+| `OPACITY_DISABLED` | `0.5` | disabled controls |
+
+- **Use the theme**, not raw hex, in QML (`com.nokia.meego 2.0` components already read these);
+  the table is for custom items, mockups and checks.
+- **Accent / highlight colour:** one per app from the N9 palette (blue, cyan, green, purple,
+  magenta, orange, amber/red…), applied via the colour story (see `coreui-toolkit.md` H board):
+  header/selected tabs, active controls, progress fill, selection ring, primary buttons, unread
+  badges, links. Secondary text never uses the accent; error text uses red-orange, not the accent.
+- Contrast: secondary text is lighter than it looks on a bright day — don't go paler than the
+  tokens; never put dark-grey text on the saturated accent; on accent fill use white.
+
+## 6. Localisation, RTL & accessibility
+
+- **Reserve 30–50 % extra width/height** for translated strings in labels, buttons, tabs and
+  headers; test with the longest language you support. Elision is the fallback, not the plan.
+- Use `qsTr()` for every visible string (including `text` in `Label`/`Button`/`MenuItem`),
+  `qsTr("... %1").arg(x)` for plurals; don't concatenate sentences from fragments.
+- **RTL** mirrors layout, sliders and progress bars — use anchors, never assume "left = start".
+- Keep tap targets ≥ 64 px; text at ≥ 16 px (body 24); don't rely on colour alone (pair unread
+  with a count badge, online with a dot + label where needed).
+- The platform keyboard handles input languages; don't build your own except field-specific
+  input hints (numeric fields get the numpad automatically).
+
+## 7. Typography Do / Don't (from the real screens in `do-dont.md`)
+
+| Do | Don't |
+|---|---|
+| List title **26 Bold** sentence case, one line + `…`; preview **22 Light** grey, `…` | 32 px+ **ALL-CAPS** list titles wrapping to 2 lines, tiny previews |
+| Header **32 Light**, one line, 16 px left; a compact trailing glyph/chip | giant grey header title + a white **Refresh pill** fighting it for attention |
+| Body **24 Light**, line height 32 (×1.3), 16 px margins | long paragraph as bold 18 with tight leading and no margins |
+| Field label 22 Light; hint secondary; value 24 primary | huge white textarea with a 16 px grey placeholder in the corner |
+| Button label **22 Bold MixedCase**; tab label 24 Normal / Bold checked | two different button label styles for the same action, or 16 px "Send" squeezed at the edge |
+| Emphasis by one bold role + colour token; one accent colour | writing in CAPS for emphasis, or red/green colouring of normal text |
+| Test long strings, CJK/RTL and long numbers | assuming English widths; ellipsis on primary content like names |

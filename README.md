@@ -22,9 +22,9 @@ Everything here was checked against live mirrors and the official PDFs/zips on *
 | Skill ID | What's inside |
 |---|---|
 | **`n9-build`** | Qt 5.15 Harmattan (`zsavajji/qt5-harmattan`) setup: Qt SDK 1.2.1 MADDE sysroot, Qt 5 SDK (release or source build), phone runtime debs (`qt5-harmattan`, `qt5-meego-components`, `qt5-meego-inputcontext`), qmake/CMake recipes, packaging recipe + `package-deb.sh`, `hello-qt5` template, Aegis credentials (`GRP::video`, `Location`, `TrackerReadAccess`), SSH deploy, verification checklist, troubleshooting.<br>**TLS:** Qt 5 runtime ships OpenSSL 3.5 / TLS 1.3 (no bundling); optional WunderWungiel device TLS 1.2 patch (URL, size, sha256, install order, approval gate); Qt 4 bundling fallback guide.<br>**Refs:** full official developer guide, **mt-components (Meltemi components) build/vendor guide**, Qt 4→Qt 5 API availability matrix (API Topics/Libraries), Nokia Best Practices (power, performance, IPC, QML, shaders, GStreamer, settings, accounts, startup) and the Developer Library map. |
-| **`n9-design`** | Swipe rules, Home views, screen anatomy, 480×854 layout, spacing metrics (16 px margin, 72/56 px toolbars, 72/64 px headers/sheets, 64/80 px list rows), Nokia Pure Text type scale + line heights, highlight-colour system, iconography specs (launcher 80×80/78×78/54×54 focal zone; in-app 64/62/40/32 px; toolbar 40×40 px, states), leaving/confirming, empty/error/loading, launch images, sheets/dialogues, search, text input, tone of voice with do/don't examples, CoreUI Toolkit 1.6 inventory, what the real screenshots look like, **concrete Do / Don't visual examples (two good chat screens + six bad screens with QML fixes)**, Qt 5 component snippets (`com.nokia.meego 2.0`, `QtQuickComponents.Mt`), 30-point review checklist. |
+| **`n9-design`** | Swipe rules, Home views, screen anatomy, 480×854 layout, spacing metrics (16 px margin, 72/56 px toolbars, 72/64 px headers/sheets, 64/80 px list rows), Nokia Pure Text type scale + line heights, highlight-colour system, iconography specs (launcher 80×80/78×78/54×54 focal zone; in-app 64/62/40/32 px; toolbar 40×40 px, states), leaving/confirming, empty/error/loading, launch images, sheets/dialogues, search, text input, tone of voice with do/don't examples, CoreUI Toolkit 1.6 inventory, what the real screenshots look like, **concrete Do / Don't visual examples (two good chat screens + six bad screens with QML fixes)**, **full layout spec** (canvas, headers/toolbars/tabs, spacing tokens, buttons 322×51, fields 52, rows 64/80, screen templates, landscape), complete type ladder + colour tokens, 75 built-in `toolbar-*` iconIds + icon sizing, Qt 5 component snippets (`com.nokia.meego 2.0`, `QtQuickComponents.Mt`), 31-point review checklist. |
 
-Versions: `n9-build` v1.3.0 · `n9-design` v1.5.0
+Versions: `n9-build` v1.3.0 · `n9-design` v1.6.0
 
 ## Install
 
@@ -98,13 +98,14 @@ BlackBerry OS 7 app to Qt 5 Harmattan with TLS).
         ├── ux-guidelines.md                 # Swipe, Home views, screen anatomy
         ├── core-ui-framework.md             # deep links, Up button, installs, accounts, sharing…
         ├── patterns-and-copy.md             # navigation, dialogues, sheets, deletion, copywriting
-        ├── typography-and-visual.md         # Pure Text scale, line heights, spacing, colour
-        ├── iconography.md                   # launcher / in-app / toolbar icon specs + kit
+        ├── typography-and-visual.md         # full type ladder, role matrix, colour tokens, Do/Don't
+        ├── layout.md                        # canvas, vertical structure, spacing scale, templates, landscape
+        ├── iconography.md                   # icon specs + sizes + 75 built-in toolbar iconIds + Do/Don't
         ├── visual-aesthetic.md              # learned from the real screenshots & spec boards
         ├── coreui-toolkit.md                # CoreUI 1.6 AI boards A–H + Nokia Pure Text
         ├── components-and-patterns.md       # com.nokia.meego 2.0 + mt-components snippets
         ├── do-dont.md                       # concrete Do / Don't screens + QML fixes
-        └── checklists.md                    # screen-spec template + 30-point review
+        └── checklists.md                    # screen-spec template + 31-point review
 .claude/skills -> ../.opencode/skills        # Claude Code compatibility symlink
 .agents/skills -> ../.opencode/skills        # other agents compatibility symlink
 docs/

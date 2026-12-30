@@ -160,3 +160,124 @@ I rendered and viewed all **13 pages** of `NokiaN9_Icon_Guidelines.pdf` and the 
   **visual balance** (example: back, undo, redo, compose, menu). Example sheet shows 20+ monochrome
   glyphs (contacts, share, paperclip, download, search, music note, folder, gear, grid, star,
   image, pencil, tag, edit, scissors, chat, delete, ×, +, …) each in 3 states on dark and light.
+
+---
+
+# Icons in the system — sizes, slots, states and the built-in `iconId` inventory
+
+Source: Nokia Qt Components for MeeGo `ToolIcon.qml` + `doc/src/meego/qt-components-toolicon.qdoc`
+(`nemomobile/qt-components`), `UIConstants.js` (`SIZE_ICON_DEFAULT = 32`,
+`SIZE_ICON_LARGE = 48`, `SIZE_BUTTON = 64`), CoreUI 1.6 boards A–G, UX Guidelines (Icons page) and
+the two icon PDFs above.
+
+## 1. Where each icon family lives and how big it is
+
+| Slot | Size | Notes |
+|---|---|---|
+| **Launcher icon** | **80 × 80 px** PNG-24 (shape 78×78 squircle, focal zone 54×54) | Applications grid (4 columns), Open Applications card, notifications/Events, Package Manager. One per app; carries the app's highlight colour. |
+| **Toolbar icon (`ToolIcon`)** | glyph **40 × 40 px** (bounding box); widget = **80 px wide × 76 px high portrait / 80 × 64 px landscape** | `ToolBarLayout`, bottom toolbar or content overlay. Monochrome. Up to 5 actions incl. Back + view menu. |
+| **In-app icon / list icon** | bounding box **64×64**, squircle **62×62**, container **40×40**, inner box **32×32**; used at 32–40 px in lists/rows | White pictogram on a soft grey squircle tile, or monochrome glyph; also pickers, empty states, menus. |
+| **Small inline icon inside controls** | **32 px** default (`SIZE_ICON_DEFAULT`), **48 px** large (`SIZE_ICON_LARGE`) | Button icons, text-field icons (paperclip, clear), list-item leading icons. |
+| **List thumbnails / avatars** | **64 px** or **80 px** squircle | Not icons strictly, but share the squircle language (letter, glyph or photo). |
+| **Tab icons** | ~24 px glyph + label (TabButton, label 24 px) | Bottom navigation tabs (`TabBar`/`TabButton`); icon above label. |
+| **Status bar / notification icons** | system-drawn | Never ship your own status-bar icons; notifications use your launcher icon. |
+| **Action menu / object menu icons** | optional 32–40 px | Only if they aid scanning; text-first list rows. |
+
+## 2. How `ToolIcon` resolves an `iconId`
+
+```qml
+ToolBarLayout {
+    ToolIcon { iconId: "toolbar-back"; onClicked: pageStack.pop() }
+    ToolIcon { iconId: "toolbar-view-menu"; anchors.right: parent.right; onClicked: menu.open() }
+}
+```
+
+- The official property is `platformIconId`; `iconId` is the (legacy) alias used in examples — both
+  work. `iconSource` overrides everything (custom image path/URL).
+- Resolution (`ToolIcon.qml`): take `iconId`; if it does not already start with `icon-m-`, prefix
+  `icon-m-`; if the theme is inverted, append `-white`; then load
+  `image://theme/<result>` (i.e. the system theme at `/usr/share/themes/<theme>/meegotouch/icons/`).
+  Example: `toolbar-back` → `icon-m-toolbar-back` (light) or `icon-m-toolbar-back-white` (dark).
+- **State variants** follow the naming convention from Nokia's docs (you don't name them yourself
+  for built-in ids, but use this when creating custom theme icons):
+  - on bright toolbar: `icon-m-toolbar-<name>`, `…-selected`, `…-dimmed`;
+  - on dark toolbar: `icon-m-toolbar-<name>-white`, `…-white-selected`, `…-dimmed-white`.
+- `ToolIcon` is **80 px wide**, height 76 portrait / 64 landscape, glyph 40×40 centred; its
+  `clicked` signal comes from a full-widget `MouseArea`, so it has a large touch target.
+- `ToolButton` (text button in toolbar) uses **22 px Bold, MixedCase** labels; `ToolButtonStyle`
+  background margins 15 px.
+
+## 3. Built-in `iconId`s available from the platform theme (75)
+
+From `doc/src/meego/qt-components-toolicon.qdoc` — idle-state ids usable directly as
+`iconId: "<name>"` (the `-white` / `-selected` / `-dimmed` states are resolved by the theme):
+
+- **Navigation / chrome (20):** `toolbar-back`, `toolbar-back-landscape`, `toolbar-forward`,
+  `toolbar-next`, `toolbar-previous`, `toolbar-up`, `toolbar-down`, `toolbar-close`,
+  `toolbar-home`, `toolbar-main-view`, `toolbar-view-menu`, `toolbar-settings`, `toolbar-tools`,
+  `toolbar-pages-all`, `toolbar-list`, `toolbar-grid`, `toolbar-column`, `toolbar-application`,
+  `toolbar-tab-next`, `toolbar-tab-previous`
+- **Actions (28):** `toolbar-add`, `toolbar-delete`, `toolbar-edit`, `toolbar-done`,
+  `toolbar-cancle` *(sic — spelled "cancle" in the platform list)*, `toolbar-refresh`,
+  `toolbar-update`, `toolbar-search`, `toolbar-share`, `toolbar-select-text`,
+  `toolbar-captured`, `toolbar-trim`, `toolbar-tag`, `toolbar-attachment`,
+  `toolbar-image-edit`, `toolbar-jump-to`, `toolbar-directory`, `toolbar-directory-move-to`,
+  `toolbar-new-chat`, `toolbar-new-message`, `toolbar-favorite-mark`,
+  `toolbar-favorite-unmark`, `toolbar-undo`, `toolbar-redo`, `toolbar-repeat`,
+  `toolbar-shuffle`, `toolbar-stop`, `toolbar-all-content`
+- **People / comms (5):** `toolbar-people`, `toolbar-contact`, `toolbar-addressbook`,
+  `toolbar-dialer`, `toolbar-callhistory`
+- **Media controls (7):** `toolbar-mediacontrol-play`, `toolbar-mediacontrol-pause`,
+  `toolbar-mediacontrol-stop`, `toolbar-mediacontrol-next`, `toolbar-mediacontrol-previous`,
+  `toolbar-mediacontrol-forward`, `toolbar-mediacontrol-backwards`
+- **Text formatting / editing (9):** `toolbar-bold`, `toolbar-underline`,
+  `toolbar-cut-paste`, `toolbar-backspace`, `toolbar-rich-text`,
+  `toolbar-rich-text-view-menu`, `toolbar-reply`, `toolbar-reply-all`, `toolbar-forward`
+  *(forward appears in both navigation and reply contexts in the official list)*
+- **Media / content (7):** `toolbar-gallery`, `toolbar-content-audio`,
+  `toolbar-content-ovi-music`, `toolbar-clock`, `toolbar-alarm`, `toolbar-volume`,
+  `toolbar-volume-off`
+
+**If an id you want is not in this list, it does not exist in the default theme** — there is no
+`toolbar-camera`, `toolbar-save`, `toolbar-send` or `toolbar-settings-white` id (the `-white` /
+`-selected` / `-dimmed` suffix is added by `ToolIcon` itself, not written by you). Use
+`iconSource` with a custom monochrome asset (40×40 box, 2 px negative space, 3 px rounded corners
+for regular shapes, 4 px stroke arrows with round caps, 30° primary rotation — see the toolbar
+spec above), or choose the closest platform id. Never invent an `iconId` string: an unknown id
+renders nothing.
+
+## 4. Icon states & theming
+
+- Toolbar icons must exist in **Normal, Selected, Dimmed** and for **light and dark**
+  backgrounds — the built-in theme handles both via the `-white`/`-selected`/`-dimmed` variants
+  and `theme.inverted` binding; custom `iconSource` assets must ship both colours/states
+  yourself (or be tinted).
+- Disabled icons = Dimmed state (never just lower opacity of a custom PNG below legibility);
+  selected state uses the accent tint (or the selected glyph), not a second colour palette.
+- One icon family per app: either the platform `toolbar-*` set or your custom set matched to its
+  weight — don't mix heavy filled custom icons with thin platform glyphs.
+
+## 5. Launcher icon construction — quick steps (from the kit)
+
+1. Open `1_Meego_icon_template_PRECAST_background.psd` (or `.ait`) — 80×80 canvas, precast
+   background groups + guides (`DO NOT EDIT: FOCAL ZONE`, `HIGHLIGHT`, `BOUNDING BOX 80×80`).
+   Or use `2_…_INDIVIDUAL_background` with your own art (bigger than 78×78) under the squircle
+   `CLIPPING PATH (MASK)`.
+2. Draw/place a **white** glyph on the `PLACE YOUR GLYPH HERE` layer; centre it in the **54×54
+   focal zone**; elongated parts may exceed it by a few px only.
+3. Optional gradient: load `graphic style/meego_launcher_glyph_gradient.ai` → apply `GLYPH
+   GRADIENT`; drop shadow uses the kit's exact settings.
+4. Export **PNG-24 with transparency** (Save for Web); final PNG 80×80; check it on light and
+   dark home backgrounds at 48–80 px; install as `/usr/share/icons/hicolor/80x80/apps/<app>80.png`.
+
+## 6. Icon Do / Don't
+
+| Do | Don't |
+|---|---|
+| Use platform `iconId`s for standard actions (`toolbar-back`, `toolbar-view-menu`, `toolbar-add`, `toolbar-delete`, `toolbar-search`, `toolbar-refresh`, …) | Inventing `iconId` names; using emoji/text as toolbar icons; colour or photo toolbar icons |
+| Keep toolbar icons monochrome, 40×40, 3–4 px strokes, round caps, light+dark+dimmed states | Mixing filled/line icon styles, mixing two icon families, or using the 64–80 px launcher art as a toolbar icon |
+| White 40×40 pictogram on a grey squircle tile for in-app/list icons (64/62/40/32 boxes) | Pictograms exceeding the 40×40 container; thin 1 px strokes; details vanishing at 32 px |
+| Launcher: 80×80 PNG-24, 78×78 squircle, 54×54 focal zone, white glyph + subtle gradient/shadow, accent-colour background, one idea | iOS/Android rounded-rectangle or circle icons; text-heavy or photo-collage icons; low-contrast grey-on-grey; more than one glyph |
+| Squircles for avatars/thumbnails everywhere (64/80 px); presence dot overlay; letter/glyph/photo consistently | Mixing circle "H" avatars, emoji avatars and letter tiles in one list; random badge over avatar |
+| Disabled = dimmed state; selected = accent state | Faking states with arbitrary opacity/colour; 1 px hairline icons; icon fonts in toolbar |
+| Keep Nokia's copyright headers on copied icon assets/kit files; don't redistribute the Nokia Pure font or CoreUI AI files | Shipping Nokia theme icons as your own artwork; reusing app-store marketing art |
