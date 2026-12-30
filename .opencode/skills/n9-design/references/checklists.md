@@ -40,7 +40,7 @@ Copy: <tone check: human, short, polite, friendly, switched-on; qsTr()>
 Localisation: <30–50 % extra width; long-string test>
 ```
 
-## B. Design review checklist (29 points)
+## B. Design review checklist (30 points)
 
 | # | Check | Pass condition |
 |---|---|---|
@@ -73,6 +73,7 @@ Localisation: <30–50 % extra width; long-string test>
 | 27 | **Multiple selection** | Entered via Action Menu ("Delete multiple items"); View Header shows the action name + optional Select all/Deselect all; action + Cancel in Toolbar; tap selects; heavy actions show modal spinner over the view; returns to original view; consider omitting Select all for expensive actions. |
 | 28 | **Full screen, accounts, settings, transfers, sharing** | Full screen: controls hidden, tap reveals overlay, overlay times out after 5 s, clear exit/Swipe (or paused-state control + cue for games). Settings: real-time apply, no Save, grouped with dividers, no duplicates of in-UI controls. Sharing/multi-file actions in Action Menu; transfers show progress + cancel + failure state (system APIs absent on Qt 5 → in-app fallback). Quick Launcher/Lock Screen untouched. |
 | 29 | **CoreUI toolkit / aesthetic fidelity** | Compare against the CoreUI 1.6 boards (light + dark, magenta = accent stand-in) and the real screenshots: toolbar 72 px (compact/text 56 px); sheet headers 72/64 px; headers 72/64 px; squircle+capsule shapes; one accent on the colour-story elements only; no Material/iOS/Holo look. Quick checks from `visual-aesthetic.md` §7 pass. |
+| 30 | **Do/Don't concrete pass** | Compared with `references/do-dont.md` + `assets/do-dont/`: accent header with Light-32 title, sections with right-aligned headings/hairlines, squircle avatars, Bold-26/Light-22 rows with `…`, time + capsule badge, quiet accent bars (Do list); bubbles/ticks/reply bar/reaction/voice + single white capsule composer (Do chat view). None of: giant ALL-CAPS titles, ad-hoc mixed-shape control rows, gradient "Offline · Retry" banner, tinted background, off-brand accent, clipped buttons/text, oversized slider knobs, colliding settings rows, floating chevrons, header "Refresh" pill, mixed avatar shapes. |
 
 ## C. Anti-patterns (reject on sight)
 
@@ -100,7 +101,7 @@ Localisation: <30–50 % extra width; long-string test>
 ## D. Sign-off rubric (score before implementing)
 
 - **Must pass:** 1, 2, 3, 4, 11, 13, 15, 18, 19, 22, 24, 25.
-- **Should pass:** 5–10, 12, 14, 16, 17, 20, 21, 23, 26, 27, 28, 29.
+- **Should pass:** 5–10, 12, 14, 16, 17, 20, 21, 23, 26, 27, 28, 29, 30.
 - Any "must pass" failure = redesign that screen before writing QML.
 
 ## E. Source quick links for reviewers

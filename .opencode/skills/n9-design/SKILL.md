@@ -2,7 +2,7 @@
 name: N9 Harmattan Design (UX & UI)
 description: Use when designing, reviewing, wireframing, or implementing UI/UX for the Nokia N9 / N950 (MeeGo 1.2 Harmattan) — Harmattan swipe model, PageStackWindow/com.nokia.meego 2.0 components, Meltemi (mt-components) widgets, 480×854 layouts, icons, typography, motion, haptics, performance budgets (SGX530 / 1 GB), and design reviews of QML screens.
 metadata:
-  version: "1.4.0"
+  version: "1.5.0"
 ---
 
 # Designing great apps for the Nokia N9 (MeeGo Harmattan)
@@ -28,7 +28,8 @@ Default implementation stack: Qt 5.15 Harmattan (`import QtQuick 2.0`,
 | `references/visual-aesthetic.md` | **What the N9 actually looks like** — distilled after viewing 117 guideline images: light "blanco" vs inverted/black moods, squircle+capsule shape language, gradients/gloss/light source, palette & accent system, component looks (buttons, switches, checkboxes, fields, spinner, progress bar, tabs, toolbar, dialogs, sheets, keyboard, picker, launch image, empty state), plus a quick "does it look Harmattan?" test. |
 | `references/coreui-toolkit.md` | **CoreUI Toolkit 1.6.0 unpacked and viewed** — Nokia Pure Text v1.12 (3 TTFs), 8 AI spec boards (A tools/tabs 72/56 px, B list items, C buttons/controls, D headers 72/64 px, E sheet 72/64 px, F text input/editor, G dialogs/menus, H colour story & templates), exact measurements, states, accent-colour map, Adobe template layer names, preview/export tips. |
 | `references/components-and-patterns.md` | Supported QML components (`com.nokia.meego 2.0` + `QtQuickComponents.Mt`), verified imports/snippets, page/list/settings/dialog patterns, theme/typography, orientation, haptics. |
-| `references/checklists.md` | Screen-spec template (ASCII wireframe), 29-point design-review checklist, anti-patterns, sign-off rubric. |
+| `references/do-dont.md` + `assets/do-dont/` | **Concrete Do / Don't visual examples**: two well-made chat screens (`do-chat-list.png`, `do-chat-view.png`) broken down element-by-element, plus six real "don't" screens (crowded compose bar & gradient "Offline · Retry" pill photo, giant ALL-CAPS titles, tinted background + header Refresh pill, clipped Verify buttons + white textarea slab, cramped settings + giant slider knob, colliding settings rows) with the exact QML fixes. |
+| `references/checklists.md` | Screen-spec template (ASCII wireframe), 30-point design-review checklist, anti-patterns, sign-off rubric. |
 
 ## 1. The five principles (Nokia's own)
 
@@ -248,7 +249,8 @@ device announcements. Full-bleed media when the content is the hero; otherwise 1
    (com.nokia.meego 2.0 first, Mt/Meltemi only when a widget is missing). Never invent types.
 4. **Theme pass:** light + inverted, portrait + landscape, long text/localisation, 320 px-ish
    narrow? (N9 is 480 wide; check long strings at 480 px).
-5. **Review:** run `references/checklists.md`; fix red flags before implementing.
+5. **Review:** run `references/checklists.md` and the Do/Don't pass in `references/do-dont.md`;
+   fix red flags before implementing.
 6. **Implement & verify on device** per `n9-build` (screenshots at 480×854, one-hand reach,
    swipe from each edge returns home, keyboard opens, rotation).
 
@@ -260,7 +262,41 @@ blur-heavy lists · huge bitmaps · missing empty/error/offline states · no `qs
 contrast in inverted theme · unlabeled icon-only toolbar with no tooltip/accessibility text ·
 designing around Events Feed API/Qt Location/WebView on Qt 5 without verifying.
 
-## 10. Source of truth
+## 10. Do / Don't — learn from concrete screens (`references/do-dont.md`, `assets/do-dont/`)
+
+**DO — what the good examples do** (`assets/do-dont/do-chat-list.png`,
+`assets/do-dont/do-chat-view.png`):
+- **Chat list:** accent-colour header with a Light-32 title, small filter chips and a compact sort
+  glyph; sections with right-aligned small grey headings and hairlines; squircle letter avatars in
+  one restrained palette with presence-dot overlays; **Bold 26** title + **Light 22** grey preview
+  (one line, `…`); time + capsule unread badge in a fixed right column; quiet accent left bars for
+  pinned/unread; read ticks, muted icon, typing dots in accent; 4-tab bottom bar with labels and a
+  clear selected state; light neutral canvas + **one** accent colour.
+- **Conversation:** white incoming / accent outgoing bubbles with tails; reply block with accent
+  bar; timestamps + tick states inside bubbles; photo message with time pill; reaction pill;
+  waveform voice bubble; composer = one white capsule field with paperclip inside + mic icon
+  outside; same accent and neutral background as the list.
+
+**DON'T — what the bad examples do** (details and QML fixes in `references/do-dont.md` §3–10;
+photo: `assets/do-dont/dont-crowded-compose-bar.png`):
+- Giant **ALL-CAPS bold titles** in list rows, 32 px+ row text, tiny low-contrast previews.
+- Ad-hoc control rows mixing unrelated shapes (tiny square glyph button + huge white pill +
+  cramped Send), a floating back square, and a full-width **gradient "Offline · Retry" banner
+  button** — use the standard toolbar/sheet header, a `TextField` with 16 px margins, and
+  `InfoBanner`/inline error for offline.
+- Tinted pastel background instead of theme neutrals; off-brand accent (purple pill in a blue
+  app); huge white textarea slab with tiny placeholder; two button styles for one action.
+- **Clipped/overflowing controls or text** ("Verify" button off-screen, subtitles cut at bottom,
+  "…" on primary content) — `Flickable`, anchors + 16 px margins, elide, enable primary only
+  when valid.
+- Legless settings: next title glued to the previous subtitle, a chevron floating far from its
+  row, long text unaligned, **oversized custom slider knobs/switches** — use stock controls,
+  64/80 px row grid, 12–16 px gaps, aligned value/chevron column, dividers, scrolling instead
+  of clipping.
+- **"Refresh" as a big pill button in the header** (use a pane spinner / Action Menu); round
+  letter avatars or emoji avatars mixed with squircle letter avatars; headings truncated in caps.
+
+## 11. Source of truth
 
 - **Getting Started hub:** <https://n9.mpw.sh/developers/ux/pages/getting_started.html> ·
   **Core UI Framework:** `https://n9.mpw.sh/developers/ux/pages/` —
