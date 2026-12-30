@@ -2,7 +2,7 @@
 name: N9 Harmattan Build (Qt 5 + TLS 1.3)
 description: Use when building, packaging, deploying or troubleshooting apps for the Nokia N9 / N950 (MeeGo 1.2 Harmattan PR1.3) — especially Qt 5.15 Harmattan (zsavajji/qt5-harmattan), com.nokia.meego 2.0, mt-components, armel .deb packaging, Aegis credentials/manifests, SDK/Docker setup, SSH deploy, TLS 1.3 (OpenSSL 3.5) networking, or the legacy Qt 4 / TLS 1.2 fallback.
 metadata:
-  version: "1.2.0"
+  version: "1.3.0"
 ---
 
 # Building apps for the Nokia N9 (MeeGo Harmattan PR1.3)
@@ -16,10 +16,11 @@ Qt 4.7.4 + `com.nokia.meego 1.1` is only a legacy fallback.
 
 | File | What it covers |
 |---|---|
-| `references/qt5-harmattan-developing.md` | Verbatim official app-developer guide (`docs/developing.md` of qt5-harmattan): SDK, runtime debs, modules, build, run, package, Aegis credentials. Authoritative — re-check it when in doubt. |
+| `references/qt5-harmattan-developing.md` | Verbatim official app-developer guide (`docs/developing.md` of qt5-harmattan, upstream commit `be68696e`, 20 Oct 2026; synced & hash-checked 31 Dec 2026): SDK, runtime debs, modules, build, run, package, Aegis credentials. Authoritative — re-check it when in doubt. |
 | `references/tls.md` | TLS 1.3 in Qt 5 (no bundling needed), optional device-side TLS 1.2 patch (Qt 4/curl/apt), Qt 4 bundling fallback. |
 | `references/best-practices.md` | **Nokia Best Practices for application development** distilled: power (wake-ups, heartbeat, dark colours, sensors), performance (measure-first, no memory copies/floats, IPC table), QML performance (minimal JS, Loader, `cacheBuffer`, actual-size images, compiled QML), shaders, GStreamer, settings/Control Panel/GConf → Qt 5 QSettings, accounts, font line heights, app startup (no boosters → launch image + single instance) + **full Developer Library section map**. |
 | `references/api-map.md` | **API Topics & API Libraries** parsed from `treedata.js`: all 8 topics + 25 libraries (MeeGo API 9 / Nokia-specific 17), per-library descriptions, page URLs, and a **Qt 4 API → Qt 5.15 Harmattan availability matrix** (what the qt5-harmattan runtime ships vs what is Qt 4-only + fallbacks). |
+| `references/mt-components.md` | **Meltemi components (`zsavajji/mt-components` v0.7)**: repo layout & modules, build (`QT5=<sdk> VERSION=0.7 scripts/package.sh`), phone install (`mt-showcase_0.7_armel.deb`, qt5 runtime ≥ 5.15.19-9), how to vendor `imports/` into your own app (addImportPath or qrc), SGX530/Qt 5.15 gotchas (`QSG_ATLAS_SIZE_LIMIT=1`, `qt.qml.connections=false`, D-Bus single instance), testing, Nokia copyright note. |
 | `templates/hello-qt5/` | Minimal working qmake Qt 5 app (QML + `com.nokia.meego 2.0`, icon, `.desktop`, `.aegis`, `.pro`). Copy and rename. |
 | `scripts/package-deb.sh` | Builds a gzip-compressed armel `.deb` with `digsigsums` and optional `_aegis`, exactly per the official recipe. |
 
@@ -143,6 +144,14 @@ underscores). Minimum pieces:
   target.path = /opt/<app>/bin
   INSTALLS += target
   ```
+- Optional Meltemi UI (`zsavajji/mt-components` v0.7): it is a showcase + **vendored QML module
+  library**, not a runtime deb. Copy the needed `imports/` modules, add the import path
+  (`view.engine()->addImportPath(appDir + "/../imports")`, like the showcase) and
+  `import QtQuickComponents.Mt 1.0` (+ `.Style`/`.Theme`); runtime deps stay
+  `qt5-harmattan`/`qt5-meego-components`/`qt5-meego-inputcontext` **≥ 5.15.19-9**. Copy the
+  showcase's SGX530/Qt 5.15 flags (`QSG_ATLAS_SIZE_LIMIT=1`, `qt.qml.connections=false`,
+  D-Bus single-instance) and keep Nokia's copyright headers. Full guide:
+  `references/mt-components.md`.
 - CMake toolchain: `-DCMAKE_TOOLCHAIN_FILE=$WORK/cmake/harmattan-qt5.cmake`.
 
 ## 4. Build

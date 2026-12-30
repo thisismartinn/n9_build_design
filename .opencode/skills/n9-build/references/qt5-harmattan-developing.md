@@ -254,3 +254,12 @@ fails with `QContactManager::PermissionsError`.
   CMake stops with "WORK is not set".
 - **Closed-mode phones and Aegis credentials** aren't covered yet: everything is tested on a
   phone in developer (open) mode.
+
+---
+
+Provenance: verbatim copy of `docs/developing.md` from
+https://github.com/zsavajji/qt5-harmattan (default branch `master`, commit `be68696e`,
+2026-10-20), fetched 2026-12-30. Verified byte-identical to upstream HEAD on 2026-12-31:
+12,370 bytes, sha256 6261bcf9b7bd00932340570191367b9676f467dd9e28c3cbdbd041cc4abbcc1b (hash of
+the upstream file, before this footer was appended). If upstream changes, re-sync from
+`docs/developing.md`.
