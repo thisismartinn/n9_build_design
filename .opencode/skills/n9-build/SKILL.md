@@ -1,8 +1,8 @@
 ---
 name: N9 Harmattan Build (Qt 5 + TLS 1.3)
-description: Use when building, packaging, deploying or troubleshooting apps for the Nokia N9 / N950 (MeeGo 1.2 Harmattan PR1.3) — especially Qt 5.15 Harmattan (zsavajji/qt5-harmattan), com.nokia.meego 2.0, mt-components, armel .deb packaging, Aegis credentials/manifests, SDK/Docker setup, SSH deploy, TLS 1.3 (OpenSSL 3.5) networking, or the legacy Qt 4 / TLS 1.2 fallback.
+description: Use when building, packaging, deploying or troubleshooting apps for the Nokia N9 / N950 (MeeGo 1.2 Harmattan PR1.3) — especially Qt 5.15 Harmattan (zsavajji/qt5-harmattan), com.nokia.meego 2.0, mt-components, Rust static helper services, modern web content (WebMee), armel .deb packaging, Aegis credentials/manifests, SDK/Docker setup, SSH deploy, TLS 1.3 (OpenSSL 3.5) networking, or the legacy Qt 4 / TLS 1.2 fallback.
 metadata:
-  version: "1.4.0"
+  version: "1.5.0"
 ---
 
 # Building apps for the Nokia N9 (MeeGo Harmattan PR1.3)
@@ -22,6 +22,8 @@ Qt 4.7.4 + `com.nokia.meego 1.1` is only a legacy fallback.
 | `references/api-map.md` | **API Topics & API Libraries** parsed from `treedata.js`: all 8 topics + 25 libraries (MeeGo API 9 / Nokia-specific 17), per-library descriptions, page URLs, and a **Qt 4 API → Qt 5.15 Harmattan availability matrix** (what the qt5-harmattan runtime ships vs what is Qt 4-only + fallbacks). |
 | `references/mt-components.md` | **Meltemi components (`zsavajji/mt-components` v0.7)**: repo layout & modules, build (`QT5=<sdk> VERSION=0.7 scripts/package.sh`), phone install (`mt-showcase_0.7_armel.deb`, qt5 runtime ≥ 5.15.19-9), how to vendor `imports/` into your own app (addImportPath or qrc), SGX530/Qt 5.15 gotchas (`QSG_ATLAS_SIZE_LIMIT=1`, `qt.qml.connections=false`, D-Bus single instance), testing, Nokia copyright note. |
 | `references/webmee.md` | **Modern web engine for the N9 (`zsavajji/webmee`)**: WPE WebKit 2.44.4 + Cairo + GPU compositing in a Qt 4.7.4/QML1 shell (`WebMee_0.3.1_armel.deb`), two-process/two-toolchain architecture + line protocol, device limits (SGX530, landscape framebuffer), state & known gaps (JS off by default, address-only tabs, single web process), build order + traps, packaging/Aegis/invoker, and **how apps can use it for web access** (standalone browser, URL hand-off, or reuse the engine protocol in your own shell — not a Qt 5 WebView). |
+| `references/rust-on-harmattan.md` | **Rust on the N9**: why static `musl` (`armv7-unknown-linux-musleabihf`, `-C target-cpu=cortex-a8`) instead of glibc 2.10, musl.cc toolchain + `libatomic` recipe, proven apps (`osm-dienst`, Fluesterwind, Briar, `sagswien-fetch`), Qt UI ↔ Rust service over stdin/stdout lines or `127.0.0.1`, packaging/Aegis, limits of in-process Qt+Rust and pure-Rust GUI. |
+| `references/pocketjs.md` | **PocketJS on the N9 (status)**: Rust `no_std` core + QuickJS UI runtime, what the closed PR #300 N9 port built (Qt 4 MeeGo Touch + GLES2, custom `armv7-nokia-n9-eabihf` target, ARMEL `.deb`), offline checks vs. missing hardware validation, why main's `linux-kms`/fbdev host doesn't fit Harmattan, and options to revive it or port to Qt 5.15. |
 | `templates/hello-qt5/` | Minimal working qmake Qt 5 app (QML + `com.nokia.meego 2.0`, icon, `.desktop`, `.aegis`, `.pro`). Copy and rename. |
 | `scripts/package-deb.sh` | Builds a gzip-compressed armel `.deb` with `digsigsums` and optional `_aegis`, exactly per the official recipe. |
 
@@ -52,6 +54,12 @@ broader context = `docs/n9-meego-development-guide.md`, `docs/n9-2026-resources.
   browser and renders flexbox/CSS grid/custom properties; it is a standalone browser app (no
   library/D-Bus/CLI URL API) — for embedded web reuse its engine protocol in your own shell;
   see `references/webmee.md`.
+- **Rust:** proven on the N9 as a **static `musl` helper service** behind a Qt/QML UI
+  (glibc 2.10.1 can't run stock dynamically linked Rust binaries); keep Rust in a separate
+  process over stdin/stdout or `127.0.0.1` — see `references/rust-on-harmattan.md`.
+  **PocketJS** (Rust + QuickJS UI runtime) has **no supported N9 target**: the N9 port
+  PR #300 was built offline but closed unmerged and never tested on hardware — see
+  `references/pocketjs.md`.
 - **No applauncherd boosters / `invoker`** for Qt 5 apps (boosters preload Qt 4): the `.desktop`
   `Exec=` runs the binary directly. Cold starts are slower — accepted.
 - Every app binary must be a real file under `/opt/<app>/…`; package is **armel**, **gzip**
@@ -331,6 +339,8 @@ Qt 4.7.4 + `com.nokia.meego 1.1` needs the bundling approach in
 | TLS error in Qt 5 app | Runtime not installed / `QT += network` missing / wrong Qt used; check `/opt/qt5/ssl/certs`; log `QSslSocket::sslLibraryVersionString()`. |
 | App needs modern web content / a WebView | Qt 5 runtime has no WebView/QtWebKit/QtWebEngine. Use **WebMee** as the browser app, or reuse its engine protocol + XComposite→GLES2 texture approach in your own shell (`references/webmee.md`); simple links go to the stock browser (needs TLS 1.2 patch). Do not promise an embedded WebView in a Qt 5 app. |
 | App cannot use maps/BLE | Not provided by this Qt 5 runtime — choose a QML tile view (e.g. `n9-osmkarte` approach); BLE is unsupported by BlueZ 4 (classic Bluetooth only). |
+| Need Rust / crypto / protocol library in the app | Build a **static Rust helper** for `armv7-unknown-linux-musleabihf` (musl.cc cross toolchain for C deps, `-C target-cpu=cortex-a8`, link `libatomic` for OpenSSL 3) and talk to it from C++/QML via `QProcess` lines or `127.0.0.1`; do not use a stock dynamically linked rustup binary (glibc 2.10.1). Recipe: `references/rust-on-harmattan.md`. |
+| Want PocketJS or a JS/TS UI runtime | Not supported on the N9: PocketJS PR #300 built offline but closed unmerged (never device-tested); no N9 host in main. Port/revive or stay on Qt 5.15 QML — details in `references/pocketjs.md`. |
 
 ## 11. Do not
 
@@ -343,3 +353,7 @@ Qt 4.7.4 + `com.nokia.meego 1.1` needs the bundling approach in
   (mt-components `imports/` is Nokia's original material).
 - Do not invent QML component names — check `templates/`, the official sample, or mt-components'
   `qmldir` files before using a type.
+- Do not dynamically link a standard rustup GNU-target Rust binary on the N9 (glibc 2.10.1) —
+  build static `musl` helpers (`references/rust-on-harmattan.md`).
+- Do not present PocketJS as a ready N9 app framework — PR #300 is closed, unmerged and
+  untested on hardware (`references/pocketjs.md`).
