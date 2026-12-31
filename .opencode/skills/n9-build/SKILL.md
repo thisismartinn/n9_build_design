@@ -2,7 +2,7 @@
 name: N9 Harmattan Build (Qt 5 + TLS 1.3)
 description: Use when building, packaging, deploying or troubleshooting apps for the Nokia N9 / N950 (MeeGo 1.2 Harmattan PR1.3) — especially Qt 5.15 Harmattan (zsavajji/qt5-harmattan), com.nokia.meego 2.0, mt-components, armel .deb packaging, Aegis credentials/manifests, SDK/Docker setup, SSH deploy, TLS 1.3 (OpenSSL 3.5) networking, or the legacy Qt 4 / TLS 1.2 fallback.
 metadata:
-  version: "1.3.0"
+  version: "1.4.0"
 ---
 
 # Building apps for the Nokia N9 (MeeGo Harmattan PR1.3)
@@ -21,6 +21,7 @@ Qt 4.7.4 + `com.nokia.meego 1.1` is only a legacy fallback.
 | `references/best-practices.md` | **Nokia Best Practices for application development** distilled: power (wake-ups, heartbeat, dark colours, sensors), performance (measure-first, no memory copies/floats, IPC table), QML performance (minimal JS, Loader, `cacheBuffer`, actual-size images, compiled QML), shaders, GStreamer, settings/Control Panel/GConf → Qt 5 QSettings, accounts, font line heights, app startup (no boosters → launch image + single instance) + **full Developer Library section map**. |
 | `references/api-map.md` | **API Topics & API Libraries** parsed from `treedata.js`: all 8 topics + 25 libraries (MeeGo API 9 / Nokia-specific 17), per-library descriptions, page URLs, and a **Qt 4 API → Qt 5.15 Harmattan availability matrix** (what the qt5-harmattan runtime ships vs what is Qt 4-only + fallbacks). |
 | `references/mt-components.md` | **Meltemi components (`zsavajji/mt-components` v0.7)**: repo layout & modules, build (`QT5=<sdk> VERSION=0.7 scripts/package.sh`), phone install (`mt-showcase_0.7_armel.deb`, qt5 runtime ≥ 5.15.19-9), how to vendor `imports/` into your own app (addImportPath or qrc), SGX530/Qt 5.15 gotchas (`QSG_ATLAS_SIZE_LIMIT=1`, `qt.qml.connections=false`, D-Bus single instance), testing, Nokia copyright note. |
+| `references/webmee.md` | **Modern web engine for the N9 (`zsavajji/webmee`)**: WPE WebKit 2.44.4 + Cairo + GPU compositing in a Qt 4.7.4/QML1 shell (`WebMee_0.3.1_armel.deb`), two-process/two-toolchain architecture + line protocol, device limits (SGX530, landscape framebuffer), state & known gaps (JS off by default, address-only tabs, single web process), build order + traps, packaging/Aegis/invoker, and **how apps can use it for web access** (standalone browser, URL hand-off, or reuse the engine protocol in your own shell — not a Qt 5 WebView). |
 | `templates/hello-qt5/` | Minimal working qmake Qt 5 app (QML + `com.nokia.meego 2.0`, icon, `.desktop`, `.aegis`, `.pro`). Copy and rename. |
 | `scripts/package-deb.sh` | Builds a gzip-compressed armel `.deb` with `digsigsums` and optional `_aegis`, exactly per the official recipe. |
 
@@ -45,7 +46,12 @@ broader context = `docs/n9-meego-development-guide.md`, `docs/n9-2026-resources.
   QtFeedback (ThemeEffect), QtPositioning (`Location`), QtBluetooth (classic, BlueZ 4 — no BLE),
   QtContacts read-only (`TrackerReadAccess`), QtDocGallery (`TrackerReadAccess`), image formats
   WebP/GIF/SVG/TIFF/TGA/ICO/ICNS/WBMP.
-- **Not available:** QtWebEngine/QtWebKit, Qt Location (maps), BLE, contact writes, WPA3 Wi-Fi.
+- **Not available in the Qt 5 runtime:** QtWebEngine/QtWebKit, Qt Location (maps), BLE, contact
+  writes, WPA3 Wi-Fi. **Modern web content:** use **WebMee** (`zsavajji/webmee`) — WPE WebKit
+  2.44.4 (Cairo/JIT/GPU compositing) wrapped in a Qt 4.7.4/QML1 shell that looks like the stock
+  browser and renders flexbox/CSS grid/custom properties; it is a standalone browser app (no
+  library/D-Bus/CLI URL API) — for embedded web reuse its engine protocol in your own shell;
+  see `references/webmee.md`.
 - **No applauncherd boosters / `invoker`** for Qt 5 apps (boosters preload Qt 4): the `.desktop`
   `Exec=` runs the binary directly. Cold starts are slower — accepted.
 - Every app binary must be a real file under `/opt/<app>/…`; package is **armel**, **gzip**
@@ -323,7 +329,8 @@ Qt 4.7.4 + `com.nokia.meego 1.1` needs the bundling approach in
 | Positioning returns `AccessError` | Missing `Location` credential. |
 | Contacts read fails `PermissionsError` | Missing `TrackerReadAccess` credential. |
 | TLS error in Qt 5 app | Runtime not installed / `QT += network` missing / wrong Qt used; check `/opt/qt5/ssl/certs`; log `QSslSocket::sslLibraryVersionString()`. |
-| App cannot use maps/WebView/BLE | Not provided by this Qt 5 runtime — choose a QML tile view / external browser (do not promise Qt Location/WebEngine/BLE). |
+| App needs modern web content / a WebView | Qt 5 runtime has no WebView/QtWebKit/QtWebEngine. Use **WebMee** as the browser app, or reuse its engine protocol + XComposite→GLES2 texture approach in your own shell (`references/webmee.md`); simple links go to the stock browser (needs TLS 1.2 patch). Do not promise an embedded WebView in a Qt 5 app. |
+| App cannot use maps/BLE | Not provided by this Qt 5 runtime — choose a QML tile view (e.g. `n9-osmkarte` approach); BLE is unsupported by BlueZ 4 (classic Bluetooth only). |
 
 ## 11. Do not
 

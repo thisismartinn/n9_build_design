@@ -205,8 +205,9 @@ Tips: use **USB 2.0** ports and the original cable; close Nokia Suite/Phoenix; o
 
 - **Qt 5.15 for Harmattan** — https://github.com/zsavajji/qt5-harmattan — Qt 5.15 (KDE patch collection) under `/opt/qt5` next to system Qt 4; `com.nokia.meego 2.0`, stock keyboard, OpenSSL 3.5 / TLS 1.3, Sensors, Multimedia (video/camera need `GRP::video`), Quick Controls 2, Positioning, Bluetooth, Contacts; app guide in `docs/developing.md`; needs Qt SDK 1.2.1 MADDE sysroot + (currently) source build via `harmattan-toolchain`.
 - **Meltemi components** — https://github.com/zsavajji/mt-components — Meltemi QML component gallery/showcase on the same Qt 5.15 port (`imports/QtQuickComponents/Mt`, `Savvy`, `SPhone`), v0.7, runtime ≥ 5.15.19-9.
+- **WebMee (modern web engine)** — https://github.com/zsavajji/webmee — WPE WebKit 2.44.4 + JIT + GPU compositing wrapped in a Qt 4.7.4/QML1 shell that looks like the stock browser (renders flexbox/CSS grid/custom properties; JS off by default; `WebMee_0.3.1_armel.deb`); standalone browser app, or reuse its engine protocol (stdio + XComposite → GLES2 texture) in your own shell — see `.opencode/skills/n9-build/references/webmee.md`.
 - **TLS 1.2 patch for apps (Qt 4 bundling guide)** — `.opencode/skills/n9-build/references/qt4-tls12-bundling-guide.md` (bundled in this repo; OpenSSL 1.0.2u + patched `libQtNetwork.so.4.7.4` + CA bundle under `/opt/<app>/lib`). Device-level patch: WunderWungiel v0.0.2 (see §4).
-- **LLM prompt for cloud env + BB OS 7 → Harmattan Qt 5 port + TLS** — `MEEGO-BB7-PORTING-PROMPT.md`.
+- **LLM prompt for cloud env + BB OS 7 → Harmattan Qt 5 port + TLS** — `docs/meego-bb7-porting-prompt.md`.
 
 ---
 
@@ -261,7 +262,7 @@ The N9 only knows WPA/WPA2-Personal (and WPA2-Enterprise); it has **no WPA3**, n
 
 | Skill ID | Name | What it does |
 |---|---|---|
-| `n9-build` | N9 Harmattan Build (Qt 5 + TLS 1.3) | Build/package/deploy Qt 5.15 Harmattan apps (`zsavajji/qt5-harmattan`), SDK setup, `com.nokia.meego 2.0` + mt-components, Aegis credentials, armel `.deb` packaging, **TLS 1.3 (OpenSSL 3.5 built in)** + optional device TLS 1.2 patch + Qt 4 fallback. Ships `references/qt5-harmattan-developing.md`, `references/tls.md`, `references/best-practices.md` (power, performance, IPC, QML tips, shaders, GStreamer, settings/GConf, accounts, fonts, startup + full Developer Library map), `references/api-map.md` (API Topics/Libraries tree + Qt 4→Qt 5 availability matrix), `scripts/package-deb.sh`, `templates/hello-qt5/`. |
+| `n9-build` | N9 Harmattan Build (Qt 5 + TLS 1.3) | Build/package/deploy Qt 5.15 Harmattan apps (`zsavajji/qt5-harmattan`), SDK setup, `com.nokia.meego 2.0` + mt-components, **WebMee modern web engine (WPE WebKit 2.44.4)**, Aegis credentials, armel `.deb` packaging, **TLS 1.3 (OpenSSL 3.5 built in)** + optional device TLS 1.2 patch + Qt 4 fallback. Ships `references/qt5-harmattan-developing.md`, `references/tls.md`, `references/best-practices.md` (power, performance, IPC, QML tips, shaders, GStreamer, settings/GConf, accounts, fonts, startup + full Developer Library map), `references/api-map.md` (API Topics/Libraries tree + Qt 4→Qt 5 availability matrix), `scripts/package-deb.sh`, `templates/hello-qt5/`. |
 | `n9-design` | N9 Harmattan Design (UX & UI) | Harmattan swipe model, screen anatomy, 480×854 layouts, typography/colour/**iconography**, states, motion/haptics, SGX530 performance budgets, design workflow + 29-point review checklist. Ref detail: `ux-guidelines.md`, `typography-and-visual.md`, `iconography.md`, `patterns-and-copy.md`, `core-ui-framework.md`, `components-and-patterns.md`, `visual-aesthetic.md` (aesthetic learned from the real screenshots/PDFs), `coreui-toolkit.md` (CoreUI 1.6 AI boards + Nokia Pure Text), `checklists.md`. |
 
 Usage: OpenCode discovers them automatically in this directory (mention `@n9-build` / `@n9-design` or just describe the task). To make them global, copy the folders to `~/.config/opencode/skills/`.

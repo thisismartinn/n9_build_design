@@ -69,7 +69,7 @@ under `/opt/qt5`.
 | QtContacts | ⚠️ read-only | `QT += contacts`, `import QtContacts 5.0`; no writes; `TrackerReadAccess`. |
 | QtGallery | ⚠️ replaced by QtDocGallery (read-only) | `QT += docgallery`, `import QtDocGallery 5.0`; `TrackerReadAccess`. |
 | QtOrganizer / QtVersit / QtMessaging / QtPublishSubscribe / QtServiceFramework / QtSystemInfo / QtConnectivity (NFC/Bearer) | ❌ not listed | Not available in the runtime; no drop-in. App-private calendar/contacts/JSON/etc.; NFC push/NDEF not available; use QtNetwork/QSsl for connectivity. |
-| Qt WebKit 2.1 (`QWebView`, QML `WebView`) | ❌ not listed (and no QtWebEngine on SGX530) | No embedded web. Rewrite UI in QML; open links in the stock browser. |
+| Qt WebKit 2.1 (`QWebView`, QML `WebView`) | ❌ not listed (and no QtWebEngine on SGX530) | No embedded WebView in Qt 5. Rewrite the UI in QML or open links in the stock browser (needs TLS 1.2 patch). For **modern web content** use **WebMee** (`zsavajji/webmee`, WPE WebKit 2.44.4 in a Qt 4.7.4 shell — standalone browser app, or reuse its engine protocol in your own shell; see `webmee.md`) — it is not a Qt 5 module. |
 | Qt 4 QML (`QDeclarativeView`, QML 1.x) | ✅ ported to Qt Quick 2 / `QQuickView` | Rewrite `import QtQuick 1.1` → `2.0`; `MDeclarativeCache` unnecessary when QML is compiled (`qtquickcompiler`). |
 | QtDBus / QtSql / QtXml / QtTest / QtCore… | ✅ part of Qt 5 base (QtDBus on Linux) usually available in the SDK | Verify each module exists in `$WORK/sysroot/opt/qt5` before use. |
 | QtScript / QtScriptTools / QtXmlPatterns / QtUiTools / QtOpenGL (QGLWidget) | ⚠️ not in the documented runtime list | Verify; prefer QML JS, QJson/QXmlStreamReader, QOpenGLFunctions/QtQuick scene graph. |
