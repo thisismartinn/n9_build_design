@@ -7,7 +7,6 @@ PageStackWindow {
 
     Page {
         id: mainPage
-        title: qsTr("Hello N9")
 
         tools: ToolBarLayout {
             ToolIcon {
@@ -17,11 +16,14 @@ PageStackWindow {
             }
         }
 
+        // com.nokia.meego 2.0 Page has no title: draw a header and anchor the content below it.
+        PageHeader { id: header; text: qsTr("Hello N9") }
+
         Column {
-            anchors { left: parent.left; right: parent.right; top: parent.top; margins: 16 }
+            anchors { left: parent.left; right: parent.right; top: header.bottom; margins: 16 }
             spacing: 16
 
-            Label { text: qsTr("Qt 5 on Harmattan"); font.pixelSize: 32 }
+            Label { text: qsTr("Qt 5 on Harmattan") }
             TextField { width: parent.width; placeholderText: qsTr("Type here") }
             Button { text: qsTr("Say hello"); onClicked: banner.show() }
             Row {
@@ -37,7 +39,15 @@ PageStackWindow {
 
         Binding { target: theme; property: "inverted"; value: dark.checked }
 
-        InfoBanner { id: banner; text: qsTr("Hello from Qt ") + Qt.application.version }
+        // Popups are children of the Page, never of a Column. An idle InfoBanner is only scaled to 0
+        // and still takes taps, so hide it; it has no z and no margin for your header.
+        InfoBanner {
+            id: banner
+            z: 100
+            y: header.height + 8
+            visible: scale > 0
+            text: qsTr("Hello from Qt ") + Qt.application.version
+        }
 
         Menu {
             id: menu
@@ -49,7 +59,6 @@ PageStackWindow {
 
     Page {
         id: secondPage
-        title: qsTr("Page 2")
         tools: ToolBarLayout {
             ToolIcon {
                 iconId: "toolbar-back"
@@ -57,8 +66,10 @@ PageStackWindow {
                 onClicked: pageStack.pop()
             }
         }
+        PageHeader { id: secondHeader; text: qsTr("Page 2") }
         Label {
-            anchors.centerIn: parent
+            anchors { left: parent.left; right: parent.right; verticalCenter: parent.verticalCenter; margins: 16 }
+            horizontalAlignment: Text.AlignHCenter
             text: qsTr("Swipe from any edge to go back home.")
         }
     }

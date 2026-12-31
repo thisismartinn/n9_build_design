@@ -13,7 +13,10 @@ Claude Code, Codex, Cursor, …) that give an AI agent everything it needs to:
   performance budgets — distilled from Nokia's UX Guidelines, Icon Guidelines PDF, the Launcher
   Icon Creation Kit, the CoreUI Toolkit 1.6 boards, and 117 real screenshots.
 
-Everything here was checked against live mirrors and the official PDFs/zips on **30 Dec 2026**.
+The sources were checked against live mirrors and the official PDFs/zips on **30 Dec 2026**. Lessons
+from building a real app were added on **1 Jan 2027**; each says how far it was verified: seen on a
+real N9, reproduced under qemu, host only, or inferred. The same day's first timing and
+notification results from a real N9 are included.
 
 ---
 
@@ -21,10 +24,10 @@ Everything here was checked against live mirrors and the official PDFs/zips on *
 
 | Skill ID | What's inside |
 |---|---|
-| **`n9-build`** | Qt 5.15 Harmattan (`zsavajji/qt5-harmattan`) setup: Qt SDK 1.2.1 MADDE sysroot, Qt 5 SDK (release or source build), phone runtime debs (`qt5-harmattan`, `qt5-meego-components`, `qt5-meego-inputcontext`), qmake/CMake recipes, packaging recipe + `package-deb.sh`, `hello-qt5` template, Aegis credentials (`GRP::video`, `Location`, `TrackerReadAccess`), SSH deploy, verification checklist, troubleshooting.<br>**TLS:** Qt 5 runtime ships OpenSSL 3.5 / TLS 1.3 (no bundling); optional WunderWungiel device TLS 1.2 patch (URL, size, sha256, install order, approval gate); Qt 4 bundling fallback guide.<br>**Refs:** full official developer guide, **mt-components (Meltemi components) build/vendor guide**, **WebMee modern web engine guide (WPE WebKit 2.44.4 — for apps needing real web content)**, **Rust on Harmattan (static musl helper services)**, **PocketJS on N9 status/port notes (closed PR #300)**, Qt 4→Qt 5 API availability matrix (API Topics/Libraries), Nokia Best Practices (power, performance, IPC, QML, shaders, GStreamer, settings, accounts, startup) and the Developer Library map. |
-| **`n9-design`** | Swipe rules, Home views, screen anatomy, 480×854 layout, spacing metrics (16 px margin, 72/56 px toolbars, 72/64 px headers/sheets, 64/80 px list rows), Nokia Pure Text type scale + line heights, highlight-colour system, iconography specs (launcher 80×80/78×78/54×54 focal zone; in-app 64/62/40/32 px; toolbar 40×40 px, states), leaving/confirming, empty/error/loading, launch images, sheets/dialogues, search, text input, tone of voice with do/don't examples, CoreUI Toolkit 1.6 inventory, what the real screenshots look like, **concrete Do / Don't visual examples (two good chat screens + six bad screens with QML fixes)**, **full layout spec** (canvas, headers/toolbars/tabs, spacing tokens, buttons 322×51, fields 52, rows 64/80, screen templates, landscape), complete type ladder + colour tokens, 75 built-in `toolbar-*` iconIds + icon sizing, Qt 5 component snippets (`com.nokia.meego 2.0`, `QtQuickComponents.Mt`), 31-point review checklist. |
+| **`n9-build`** | Qt 5.15 Harmattan (`zsavajji/qt5-harmattan`) setup: Qt SDK 1.2.1 MADDE sysroot, Qt 5 SDK (release or source build), phone runtime debs (`qt5-harmattan`, `qt5-meego-components`, `qt5-meego-inputcontext`), qmake/CMake recipes, packaging recipe + `package-deb.sh`, `hello-qt5` template, Aegis credentials (`GRP::video`, `Location`, `TrackerReadAccess`), SSH deploy, verification checklist, troubleshooting.<br>**TLS:** Qt 5 runtime ships OpenSSL 3.5 / TLS 1.3 (no bundling); optional WunderWungiel device TLS 1.2 patch (URL, size, sha256, install order, approval gate); Qt 4 bundling fallback guide.<br>**Refs:** full official developer guide, **mt-components (Meltemi components) build/vendor guide**, **WebMee modern web engine guide (WPE WebKit 2.44.4 — for apps needing real web content)**, **Rust on Harmattan (static musl helper services)**, **PocketJS on N9 status/port notes (closed PR #300)**, Qt 4→Qt 5 API availability matrix (API Topics/Libraries), Nokia Best Practices (power, performance, IPC, QML, shaders, GStreamer, settings, accounts, startup) and the Developer Library map.<br>**Field lessons:** testing without a phone (real components under qemu, `check-qml-qemu.sh`), a helper process behind Qt (Go 1.22.x, HTTP through Qt, robustness, size budgets, crypto times on a real N9), system notifications over D-Bus, Qt's automatic POST/PUT resend, flaky networks, flash writes, toolchain and packaging traps. |
+| **`n9-design`** | Swipe rules, Home views, screen anatomy, 480×854 layout, spacing metrics (16 px margin, 72/56 px toolbars, 72/64 px headers/sheets, 64/80 px list rows), Nokia Pure Text type scale + line heights, highlight-colour system, iconography specs (launcher 80×80/78×78/54×54 focal zone; in-app 64/62/40/32 px; toolbar 40×40 px, states), leaving/confirming, empty/error/loading, launch images, sheets/dialogues, search, text input, tone of voice with do/don't examples, CoreUI Toolkit 1.6 inventory, what the real screenshots look like, **concrete Do / Don't visual examples (two good screens + six bad screens with QML fixes)**, **full layout spec** (canvas, headers/toolbars/tabs, spacing tokens, buttons 322×51, fields 52, rows 64/80, screen templates, landscape), complete type ladder + colour tokens, 75 built-in `toolbar-*` iconIds + icon sizing, Qt 5 component snippets (`com.nokia.meego 2.0`, `QtQuickComponents.Mt`), 31-point review checklist.<br>**Field lessons:** pitfalls of the real `com.nokia.meego 2.0` (name shadowing, popups that take taps, page stack), long live lists, text input, pop-ups, viewer, layout checking. |
 
-Versions: `n9-build` v1.5.0 · `n9-design` v1.6.0
+Versions: `n9-build` v1.7.1 · `n9-design` v1.8.0
 
 ## Install
 
@@ -91,8 +94,14 @@ BlackBerry OS 7 app to Qt 5 Harmattan with TLS).
 │   │   ├── webmee.md                        # WebMee (WPE WebKit 2.44.4): build, gaps, using it for web access
 │   │   ├── rust-on-harmattan.md             # Rust static musl helpers + Qt UI: toolchain, IPC, packaging
 │   │   ├── pocketjs.md                      # PocketJS on N9: closed PR #300, port notes, options
+│   │   ├── testing-without-a-phone.md       # evidence levels, qemu with real components, flood test, logs
+│   │   ├── helper-process.md                # Go/Rust helper behind Qt: protocol, budgets, crypto cost
+│   │   ├── notifications.md                 # system notification over D-Bus, seen on a real N9
+│   │   ├── network-and-storage.md           # Qt resends POST/PUT, retries, bounded sync, flash writes
+│   │   ├── toolchain-and-packaging.md       # SDK build traps, headless install, -lrt, package checks
 │   │   └── qt4-tls12-bundling-guide.md      # legacy Qt 4 TLS bundling guide
 │   ├── scripts/package-deb.sh               # armel .deb + digsigsums + optional _aegis
+│   ├── scripts/check-qml-qemu.sh            # compile QML against the real com.nokia.meego under qemu
 │   └── templates/hello-qt5/                 # working minimal Qt 5 app (QML, .pro, desktop, icon)
 └── n9-design/
     ├── SKILL.md
@@ -108,6 +117,8 @@ BlackBerry OS 7 app to Qt 5 Harmattan with TLS).
         ├── coreui-toolkit.md                # CoreUI 1.6 AI boards A–H + Nokia Pure Text
         ├── components-and-patterns.md       # com.nokia.meego 2.0 + mt-components snippets
         ├── do-dont.md                       # concrete Do / Don't screens + QML fixes
+        ├── qml-pitfalls.md                  # real com.nokia.meego behaviour that breaks screens
+        ├── long-lists-and-text-input.md     # live lists, text input, pop-ups, viewer, layout checker
         └── checklists.md                    # screen-spec template + 31-point review
 .claude/skills -> ../.opencode/skills        # Claude Code compatibility symlink
 .agents/skills -> ../.opencode/skills        # other agents compatibility symlink

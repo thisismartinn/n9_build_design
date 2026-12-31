@@ -76,7 +76,10 @@ From UI design guide + Nokia N9 UX Guidelines:
 ### A. Classic Qt SDK 1.2.1 with Harmattan target (what the docs describe)
 - Component chain: **Qt Creator** IDE + **MADDE** backend (cross-compiler wrappers, sysroot, device/QEMU runtimes) + **Qt Simulator** (host) + Harmattan **QEMU emulator** target + **SDK Connectivity** on the phone.
 - Sysroot path in examples: `~/QtSDK/Madde/sysroots/harmattan_sysroot_10.2011.34-1_slim`.
-- Offline installers (Linux x86_64 / Windows x86, ~1.7 GB; Mac dmg exists too):
+- Offline installers (Linux x86_64 / Windows x86; Mac dmg exists too). The Linux x86_64 zip is
+  788,370,426 bytes (about 788 MB), sha256
+  `7025d1d6e7d83b5ded610290519b0fae2fc825dcb1fb86790266bd4a2313a99b` (checked 1 Jan 2027; other
+  sizes not checked):
   - Write-up + links: https://n9.dy.fi/2015/08/install-qtsdk-1-2-1-with-the-offline-installer/
   - Direct (n9.dy.fi copies): `https://n9.dy.fi/wp-content/uploads/2015/08/QtSdk-offline-linux-x86_64-v1.2.1.zip` · `https://n9.dy.fi/wp-content/uploads/2015/08/QtSdk-offline-win-x86-v1_2_1.zip`
   - Other mirrors: https://katastrophos.net/symbian/mirrors/delight/SDKs/ (Mac dmg, Linux run, Win exe) · https://mrrosset.github.io/Symbian-Archive/SDKs-Langs.html · Internet Archive `nokia_sdks_n_dev_tools`.
@@ -125,7 +128,7 @@ From UI design guide + Nokia N9 UX Guidelines:
 - **ReN9-MeeGo** — building Harmattan rootfs/arm64 packages & reconstructions for newer phones: https://github.com/ReN9-MeeGo/meego-rootfs-builder
 - **harmattan org** (old collaboration): https://github.com/harmattan
 
-**TLS reality check**: stock OpenSSL is 0.9.8 / Qt 4.7 TLS is obsolete. Modern apps must either bundle a modern TLS stack (OpenSSL 3 in `/opt/<app>`, Rust `rustls`/`native-tls` in a static daemon) or rely on WunderWungiel's TLS 1.2 patch + WunderN9 OpenSSL 1.1.1w for the system. Pattern to copy: small static helper daemon with its own TLS + CA bundle, UI talks to it over localhost/stdin.
+**TLS reality check**: stock OpenSSL is 0.9.8 / Qt 4.7 TLS is obsolete. Modern apps must either bundle a modern TLS stack (OpenSSL 3 in `/opt/<app>`, Rust `rustls`/`native-tls` in a static daemon) or rely on WunderWungiel's TLS 1.2 patch + WunderN9 OpenSSL 1.1.1w for the system. Pattern to copy: small static helper daemon with its own TLS + CA bundle, UI talks to it over localhost/stdin. With Qt 5 the helper needs no TLS of its own: Qt can do the HTTPS for it (`.opencode/skills/n9-build/references/helper-process.md`).
 
 ---
 

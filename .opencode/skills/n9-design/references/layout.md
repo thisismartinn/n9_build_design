@@ -105,7 +105,7 @@ Notes:
 ┌────────────────────────────────────┐
 │ status bar (system)                │
 ├────────────────────────────────────┤
-│ Header "Chats"            [chips]  │  Light 32 · filter chips · optional sort glyph
+│ Header "Items"            [chips]  │  Light 32 · filter chips · optional sort glyph
 ├────────────────────────────────────┤
 │  ───────────────  Section heading  │  Bold 18 grey, right-aligned + hairline
 │  ▉  [A]  Title Bold 26        10:46│  ▉ accent left bar (pinned/unread)
@@ -123,14 +123,14 @@ Notes:
 - Search: white capsule field 52 px high, 16 px margins, 8–12 px below header; it may scroll with
   the list or stay fixed (never a separate header "button").
 
-### B. Detail / conversation page (pushed page)
+### B. Detail page (pushed page; drawn with a conversation as the example)
 
 ```
 ┌────────────────────────────────────┐
 │ status bar                         │
 ├────────────────────────────────────┤
-│ [Chats]   Contact name   (avatar)  │  header 72 px: back capsule left, title Light 24–32,
-│           online (accent)          │  presence subtitle accent, avatar right
+│ [Items]   Item name      (avatar)  │  header 72 px: back capsule left, title Light 24–32,
+│           online (accent)          │  status subtitle accent, avatar right
 ├────────────────────────────────────┤
 │  ┌──────────────────┐              │  incoming bubble: white, radius 18, tail left
 │  │ message          │              │
@@ -203,7 +203,7 @@ Notes:
   toolbar and tab bar drop to **56 px**; content margins stay 16 px; keyboard opens in
   landscape; sheets/action menus become a **right-side panel** (CoreUI G) instead of bottom sheet.
 - Rotation must not change the task; lock orientation only when the layout demands it
-  (`Screen.allowedOrientations`). Games may default to landscape.
+  (`Page.orientationLock`, on every page concerned). Games may default to landscape.
 - Check both orientations on the 480×854 / 854×480 frames before sign-off.
 
 ## 7. Status bar, banners, overlays, keyboard
@@ -236,16 +236,18 @@ Notes:
 ## 9. Implementation notes (Qt 5 `com.nokia.meego 2.0`)
 
 - Root: `PageStackWindow { initialPage: Page { … } }` — it owns status bar + page stack;
-  `Page.title` gives the header; `tools: ToolBarLayout { ToolIcon { iconId: … } }` gives the
-  bottom toolbar; `TabBar`/`TabButton` for tabs; `ScrollDecorator` inside `Flickable`/`ListView`.
+  `PageHeader { text: … }` as a child gives the header (`Page` has no `title`);
+  `tools: ToolBarLayout { ToolIcon { iconId: … } }` gives the bottom toolbar; tabs are
+  `ButtonRow { TabButton { tab: … } }` with a `TabGroup`; `ScrollDecorator` is a sibling of its
+  `Flickable`/`ListView` with `flickableItem` set.
 - Margins: use `anchors { left: parent.left; right: parent.right; top: parent.top; margins: 16 }`
   or `anchors.margins: 16`; nested boxes +16.
 - Spacing: `Column { spacing: 12 }` (groups) / `spacing: 8` (tight) / `Row { spacing: 16 }`.
 - Lists: delegate height 80 (or 64); `ListView { clip: true; cacheBuffer: … }`; text
   `elide: Text.ElideRight; maximumLineCount: 1`; use stock `ScrollDecorator`.
 - Buttons/fields: `Button { width: parent.width }` (full-width within 448) or fixed 322 × 51;
-  `TextField { height: 52 }`; `ButtonLayout`/`ButtonRow` for dialog button stacks.
-- Orientation: rely on automatic rotation; to lock use `Screen.allowedOrientations`
-  (`Screen.Portrait | Screen.Landscape`); design both layouts.
+  `TextField { height: 52 }`; `ButtonRow`/`ButtonColumn` for button groups.
+- Orientation: rely on automatic rotation; to lock a page use
+  `orientationLock: PageOrientation.LockPortrait` (or `LockLandscape`); design both layouts.
 - Do not hard-code status-bar height or header heights in anchors — let the components measure
   them; use the constants above only when building custom components.

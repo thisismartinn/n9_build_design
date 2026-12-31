@@ -8,6 +8,8 @@
 #                  [--depends "qt5-harmattan (>= 5.15.19-6), ..."]
 #                  [--extra-file SRC:DEST]...
 #
+# --extra-file: an executable SRC is installed 0755 (helper binaries), any other file 0644.
+#
 # Requires: dpkg-deb >= 1.19, ar (GNU binutils), perl, and Nokia's MADDE tool
 # gendigsigsums at $QT_SDK_PATH/Madde/madbin/gendigsigsums (default ~/QtSDK).
 # Set ALLOW_MISSING_DIGSIGSUMS=1 only for local open-mode testing.
@@ -36,7 +38,7 @@ while [ $# -gt 0 ]; do
     --depends) DEPENDS="$2"; shift 2 ;;
     --description) DESC="$2"; shift 2 ;;
     --extra-file) EXTRA_FILES+=("$2"); shift 2 ;;
-    -h|--help) sed -n '2,16p' "$0"; exit 0 ;;
+    -h|--help) sed -n '2,/open-mode testing/p' "$0"; exit 0 ;;
     *) die "unknown argument: $1 (try --help)" ;;
   esac
 done
@@ -82,7 +84,9 @@ for spec in "${EXTRA_FILES[@]:-}"; do
   if [ -d "$src" ]; then
     mkdir -p "$ROOT$dest"; cp -a "$src/." "$ROOT$dest/"
   else
-    install -D -m644 "$src" "$ROOT$dest"
+    # keep the executable bit: a helper binary installed 0644 cannot be started on the phone
+    if [ -x "$src" ]; then mode=755; else mode=644; fi
+    install -D -m"$mode" "$src" "$ROOT$dest"
   fi
 done
 

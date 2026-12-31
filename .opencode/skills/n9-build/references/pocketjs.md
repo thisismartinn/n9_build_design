@@ -97,7 +97,20 @@ build, not a validated runtime.
 | **Use main's `linux-kms` / fbdev host unchanged** | Not viable as a normal Harmattan app (display/DRM owned by X/MeeGo Touch; no X11 host). |
 | **Skip PocketJS for production** | Use Qt 5.15 QML for the UI; if you want a JS/TS-ish workflow, generate QML or keep logic in Rust helpers (`references/rust-on-harmattan.md`). |
 
-## 5. Practical cautions
+## 5. Should an existing Qt 5 / QML app move to PocketJS? No (inferred)
+
+Weighed for an app with a Qt 5.15 QML front end and a helper process (1 Jan 2027):
+
+- It replaces the whole UI: the `com.nokia.meego` components, theme, text input with the stock
+  keyboard and the app's pages would all have to be rebuilt.
+- It does not change what costs time in the helper or on the network.
+- PocketJS main had no N9 program or host (checked 28 Dec 2026), and the N9 work in PR #300 never
+  ran on hardware.
+
+It may still suit a new, self-contained, animated app whose author wants to do the porting work.
+Nothing was built or measured for this assessment.
+
+## 6. Practical cautions
 
 - PocketJS runs JS in **QuickJS (interpreter)** on one 1 GHz Cortex-A8 core; the
   60 fps target was never measured on N9 hardware. Keep animations/layout small

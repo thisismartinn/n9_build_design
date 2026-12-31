@@ -2,7 +2,7 @@
 name: N9 Harmattan Design (UX & UI)
 description: Use when designing, reviewing, wireframing, or implementing UI/UX for the Nokia N9 / N950 (MeeGo 1.2 Harmattan) — Harmattan swipe model, PageStackWindow/com.nokia.meego 2.0 components, Meltemi (mt-components) widgets, 480×854 layouts, icons, typography, motion, haptics, performance budgets (SGX530 / 1 GB), and design reviews of QML screens.
 metadata:
-  version: "1.6.0"
+  version: "1.8.0"
 ---
 
 # Designing great apps for the Nokia N9 (MeeGo Harmattan)
@@ -29,8 +29,22 @@ Default implementation stack: Qt 5.15 Harmattan (`import QtQuick 2.0`,
 | `references/visual-aesthetic.md` | **What the N9 actually looks like** — distilled after viewing 117 guideline images: light "blanco" vs inverted/black moods, squircle+capsule shape language, gradients/gloss/light source, palette & accent system, component looks (buttons, switches, checkboxes, fields, spinner, progress bar, tabs, toolbar, dialogs, sheets, keyboard, picker, launch image, empty state), plus a quick "does it look Harmattan?" test. |
 | `references/coreui-toolkit.md` | **CoreUI Toolkit 1.6.0 unpacked and viewed** — Nokia Pure Text v1.12 (3 TTFs), 8 AI spec boards (A tools/tabs 72/56 px, B list items, C buttons/controls, D headers 72/64 px, E sheet 72/64 px, F text input/editor, G dialogs/menus, H colour story & templates), exact measurements, states, accent-colour map, Adobe template layer names, preview/export tips. |
 | `references/components-and-patterns.md` | Supported QML components (`com.nokia.meego 2.0` + `QtQuickComponents.Mt`), verified imports/snippets, page/list/settings/dialog patterns, theme/typography, orientation, haptics. |
-| `references/do-dont.md` + `assets/do-dont/` | **Concrete Do / Don't visual examples**: two well-made chat screens (`do-chat-list.png`, `do-chat-view.png`) broken down element-by-element, plus six real "don't" screens (crowded compose bar & gradient "Offline · Retry" pill photo, giant ALL-CAPS titles, tinted background + header Refresh pill, clipped Verify buttons + white textarea slab, cramped settings + giant slider knob, colliding settings rows) with the exact QML fixes. |
+| `references/do-dont.md` + `assets/do-dont/` | **Concrete Do / Don't visual examples**: two well-made screens, a list and a detail view from a messaging app (`do-chat-list.png`, `do-chat-view.png`) broken down element-by-element, plus six real "don't" screens (crowded input bar & gradient "Offline · Retry" pill photo, giant ALL-CAPS titles, tinted background + header Refresh pill, clipped Verify buttons + white textarea slab, cramped settings + giant slider knob, colliding settings rows) with the exact QML fixes. |
+| `references/qml-pitfalls.md` | **What the real `com.nokia.meego 2.0` does that you would not guess** (blank page, black screen, swallowed taps, overlapping rows, dead page stack), each with symptom, cause, fix, check and evidence level. Read before writing QML. |
+| `references/long-lists-and-text-input.md` | Long live lists, text input and viewers: keeping the reading position, stick-to-end, row and item sizing, pop-ups, honest states, full-screen viewer, picture decode limits, an automated layout checker. |
 | `references/checklists.md` | Screen-spec template (ASCII wireframe), 31-point design-review checklist, anti-patterns, sign-off rubric. |
+
+## Component traps that break real screens
+
+Seen on a real N9 or reproduced under qemu; fixes and snippets in `references/qml-pitfalls.md`.
+
+- `Page` has **no `title`**: draw a `PageHeader { text: … }` and anchor content below it.
+- App types must not be named `Theme` or `PageHeader` (black screen).
+- Every `QueryDialog` / `SelectionDialog`: `visible: status !== DialogStatus.Closed`; every
+  `InfoBanner`: `visible: scale > 0`. Otherwise invisible items take taps.
+- No dialog or banner inside a `Column` / `Row`.
+- `InfoBanner` carries no action; `Label` wraps and renders markup by default; `Button` is 322 px wide.
+- Lock orientation per page with `Page.orientationLock`.
 
 ## 1. The five principles (Nokia's own)
 
@@ -53,8 +67,9 @@ Default implementation stack: Qt 5.15 Harmattan (`import QtQuick 2.0`,
 - **Back** lives **bottom-left** in the toolbar; **Menu** lives **bottom-right** when present.
   Prefer back navigation via toolbar + hardware/gesture back; `Menu` holds secondary actions
   (Settings, About, Quit).
-- **Status bar is system-owned** — never draw or hide it; `PageStackWindow` draws it. Tapping the
-  status bar opens the system status menu (connectivity, notifications).
+- **Status bar is system-owned** — never draw your own; `PageStackWindow` draws it (hide it only for
+  a full-screen view, with `showStatusBar`). Tapping the status bar opens the system status menu
+  (connectivity, notifications).
 - **Home is not a screen in your app.** Don't add a "Home" button; the Swipe is Home.
 - **Multitouch can be two-handed** (pinch), but every core task must be possible one-handed.
 - **Backstack never crosses apps.** Opening another app sends yours to Open Applications; Back
@@ -73,7 +88,7 @@ Default implementation stack: Qt 5.15 Harmattan (`import QtQuick 2.0`,
 ┌─────────────────────────────┐
 │ STATUS BAR (system-owned)   │  ← PageStackWindow draws it; never touch
 ├─────────────────────────────┤
-│ HEADER (optional title)     │  ← Page.title, concise, one line
+│ HEADER (optional title)     │  ← PageHeader { text }, one line
 ├─────────────────────────────┤
 │                             │
 │      CONTENT AREA           │  ← 16 px side margins typical; scrollable
@@ -104,9 +119,9 @@ Default implementation stack: Qt 5.15 Harmattan (`import QtQuick 2.0`,
   with a top text-button bar (Cancel + verb; never Back; no bottom toolbar; at most one extra
   sheet). **Option order everywhere: positive top/right → secondary → Share → negative
   bottom/left.**
-- **Landscape:** allowed by default for Qt Quick Components; lock only if the layout demands it
-  (`Screen.allowedOrientations: Screen.Portrait` style — verify in the component docs). Keep the
-  Back button bottom-left in both orientations; rotating must not change the task.
+- **Landscape:** allowed by default for Qt Quick Components; lock only if the layout demands it,
+  on every such page (`orientationLock: PageOrientation.LockPortrait`). Keep the Back button
+  bottom-left in both orientations; rotating must not change the task.
 
 ## 4. Visual system (concrete specs — details in `typography-and-visual.md` + `iconography.md`)
 
@@ -201,7 +216,10 @@ device announcements. Full-bleed media when the content is the hero; otherwise 1
   name + Select all/Deselect all, action + Cancel in Toolbar, tap to select, heavy work gets a
   modal spinner, then return to the original view.
 - **Notifications:** the Qt 4 Events Feed API is not part of the Qt 5 runtime — do **not** design
-  around it unless verified. Use in-app banners/inbox and the launcher icon; avoid modal
+  around it unless verified. A system notification with banner, sound and action has been sent on a
+  real N9 over D-Bus, from an SSH shell, not yet from an app (`n9-build` →
+  `references/notifications.md`); the user reports a swipe runs its action, so do not write "tap"
+  in its text. Keep in-app banners/inbox and the launcher icon as the fallback; avoid modal
   notifications that interrupt. Accounts/SSO, Sharing, Transfer UI and system-settings
   centralisation are Qt 4/platform APIs — design fallbacks (in-app settings, in-app share,
   in-app transfer progress/cancel) per `core-ui-framework.md`.
@@ -225,7 +243,8 @@ device announcements. Full-bleed media when the content is the hero; otherwise 1
 - Use the components' built-in page transitions (push/pop); add motion only to explain change
   (150–250 ms, ease-out). No decorative perpetual animation.
 - **Haptics** via Qt Feedback `ThemeEffect` (`Press`, `Release`, drag, `Appear`, `Disappear`)
-  on selection/key actions; keep it subtle. Sounds are optional and respect the silent profile.
+  on selection/key actions; keep it subtle (create it so that a failure does not take the page down,
+  `references/qml-pitfalls.md` §21). Sounds are optional and respect the silent profile.
 - **SGX530 budget:** avoid large `QtGraphicalEffects` blurs over moving content; set
   `cached: true` for static effects. Prefer opacity/translation over shaders. Keep animations at
   screen refresh without dropped frames; test on the phone, not the host.
@@ -256,8 +275,8 @@ device announcements. Full-bleed media when the content is the hero; otherwise 1
    (com.nokia.meego 2.0 first, Mt/Meltemi only when a widget is missing). Never invent types.
 4. **Theme pass:** light + inverted, portrait + landscape, long text/localisation, 320 px-ish
    narrow? (N9 is 480 wide; check long strings at 480 px).
-5. **Review:** run `references/checklists.md` and the Do/Don't pass in `references/do-dont.md`;
-   fix red flags before implementing.
+5. **Review:** run `references/checklists.md`, the Do/Don't pass in `references/do-dont.md` and,
+   for QML, `references/qml-pitfalls.md`; fix red flags before implementing.
 6. **Implement & verify on device** per `n9-build` (screenshots at 480×854, one-hand reach,
    swipe from each edge returns home, keyboard opens, rotation).
 
@@ -273,13 +292,13 @@ designing around Events Feed API/Qt Location/WebView on Qt 5 without verifying.
 
 **DO — what the good examples do** (`assets/do-dont/do-chat-list.png`,
 `assets/do-dont/do-chat-view.png`):
-- **Chat list:** accent-colour header with a Light-32 title, small filter chips and a compact sort
+- **List screen** (a chat list in the example): accent-colour header with a Light-32 title, small filter chips and a compact sort
   glyph; sections with right-aligned small grey headings and hairlines; squircle letter avatars in
   one restrained palette with presence-dot overlays; **Bold 26** title + **Light 22** grey preview
   (one line, `…`); time + capsule unread badge in a fixed right column; quiet accent left bars for
   pinned/unread; read ticks, muted icon, typing dots in accent; 4-tab bottom bar with labels and a
   clear selected state; light neutral canvas + **one** accent colour.
-- **Conversation:** white incoming / accent outgoing bubbles with tails; reply block with accent
+- **Detail view** (a conversation in the example): white incoming / accent outgoing bubbles with tails; reply block with accent
   bar; timestamps + tick states inside bubbles; photo message with time pill; reaction pill;
   waveform voice bubble; composer = one white capsule field with paperclip inside + mic icon
   outside; same accent and neutral background as the list.

@@ -72,8 +72,8 @@ Harmattan Developer Library "UI design in Harmattan applications".
 
 - Use **Qt Quick Components** (`com.nokia.meego`): every UI built with them automatically supports
   portrait and landscape, theme colours and platform conventions.
-- Compose with `PageStackWindow` → `Page` (title, tools `ToolBarLayout`, content) → push/pop.
-- Dialogs: `QueryDialog` (confirm/input), `SelectionDialog` (pick one), `CommonDialog` (custom).
+- Compose with `PageStackWindow` → `Page` (`PageHeader`, tools `ToolBarLayout`, content) → push/pop.
+- Dialogs: `QueryDialog` (confirm/input), `SelectionDialog` (pick one), `Dialog` or `Sheet` (custom).
   Transient confirmations: `InfoBanner`. Menus: `Menu` + `MenuLayout` + `MenuItem`.
 - Indicators: `BusyIndicator` (inline), `ProgressBar` (determinate), `ScrollDecorator` on
   scrollables.
@@ -113,6 +113,6 @@ Harmattan Developer Library "UI design in Harmattan applications".
 | One accent colour tied to icon/feed/cards | Rainbow chrome or stock Android/iOS look |
 | Flick inside content | Drag-from-edge carousels |
 | Deep-link events, let users clear them | Auto-delete feed items |
-| `QueryDialog`/`SelectionDialog`/`CommonDialog` | Custom modal overlays |
+| `QueryDialog`/`SelectionDialog`/`Dialog` | Custom modal overlays |
 | 4-column grid icon (80×80) | Non-squircle or text-laden icon |
 | Design loading/empty/error/offline states | Blank screens with a spinner only |

@@ -24,7 +24,7 @@ This repository ships two agent skills for the **Nokia N9 / N950 (MeeGo 1.2 Harm
    `libQtNetwork.so.4` into a Qt 5 app. The device-wide TLS 1.2 patch is optional and only with
    explicit user consent.
 4. **Design review before coding:** produce a screen spec (`n9-design/references/checklists.md`)
-   and run the 29-point checklist. Respect the Swipe model, status bar, Back bottom-left /
+   and run the 31-point checklist. Respect the Swipe model, status bar, Back bottom-left /
    Menu bottom-right.
 5. **Never flash, erase or install system patches on a phone without approval.** Keep device
    commands clearly separated.

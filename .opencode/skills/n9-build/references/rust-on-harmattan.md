@@ -1,36 +1,42 @@
 # Rust on Nokia N9 / MeeGo Harmattan
 
-Checked 1 Jan 2027. **Verdict:** Rust is proven in production N9 apps, but as a
-**static helper service behind a Qt/QML UI** — not (yet) as an all-Rust GUI or as
-an in-process `qmetaobject-rs` app. The same pattern works with the Qt 5.15 stack
-from this skill; the reference apps below use Qt 4.7 + QML 1.
+Checked 1 Jan 2027. **Verdict:** use Rust as a **static helper service behind a
+Qt/QML UI**, not (yet) as an all-Rust GUI or an in-process `qmetaobject-rs` app.
+Static musl Rust programs run on a real N9 (§6, our own test programs). For
+published apps built this way there are only their authors' statements (§2). They
+use Qt 4.7 + QML 1; a Rust helper behind the Qt 5.15 stack from this
+skill has not been run (inferred).
 
 ## 1. Why static musl (not the normal GNU target)
 
 Harmattan ships **glibc 2.10.1** and Linux **2.6.32**. Standard Rust GNU targets
 (`armv7-unknown-linux-gnueabihf`) assume a much newer glibc/kernel, so a
 dynamically linked Rust binary from rustup will not start on the N9. The
-proven answer (smatkovi's `n9-osmkarte` `tools/rust.env`): build a **static
+answer (also what smatkovi's `n9-osmkarte` `tools/rust.env` does): build a **static
 binary against musl** — it links nothing from the phone, so neither glibc 2.10
 nor the armel softfp userland matters.
 
 | Target | When |
 |---|---|
-| `armv7-unknown-linux-musleabihf` + `-C target-cpu=cortex-a8` | **Preferred for static helper daemons** (what `n9-osmkarte` uses): hard-float + NEON on the Cortex-A8; safe because the binary links no phone libraries. |
+| `armv7-unknown-linux-musleabihf` + `-C target-cpu=cortex-a8` | **Preferred for static helper daemons** (what `n9-osmkarte`'s build scripts use): hard-float + NEON on the Cortex-A8; safe because the binary links no phone libraries. This build ran on a real N9 (§6). |
 | `armv7-unknown-linux-musleabi` | Plain armel soft-float static binary (the `rust.env` default for N9/N950); use if you want the classic armel ABI. |
 
-## 2. Proven examples on the N9
+## 2. Published N9 apps with a Rust part
 
-| App | Rust part | UI |
-|---|---|---|
-| **n9-osmkarte** (`smatkovi`) | `osm-dienst` — static Rust service: search, routing, opening hours, tile cache on `127.0.0.1`, own TLS + CA bundle | Qt 4.7 / QML 1 / Harmattan components (lines over stdin/stdout) |
-| **Fluesterwind** (`smatkovi`) | Rust `presage`/libsignal daemon | Qt 4.7 UI |
-| **harbour-briar** (`smatkovi`) | Rust reimplementation of Briar/Bramble | Qt UI + Messages integration |
-| **harbour-sagswien** (`smatkovi`) | `sagswien-fetch` — static Rust with **rustls** | Qt (Sailfish and N9) |
-| **nachrichtenbruecke** (`smatkovi`) | Rust Telepathy connection manager (WhatsApp/Signal/Briar) | Telepathy/Messages |
-| **wget-n950 / rsync-n950 / nmon-n950** | Rust/static-C CLI tools with modern TLS | CLI |
+What each author says, read on GitHub on 1 Jan 2027. None of these READMEs or release pages gives
+a log, and none of the apps was run for this skill.
+
+| App (`smatkovi`) | Rust part | UI | What the author says about phones |
+|---|---|---|---|
+| [n9-osmkarte](https://github.com/smatkovi/n9-osmkarte/releases) | `osm-dienst`, static: search, routing, opening hours, tile cache on `127.0.0.1`, own TLS + CA bundle | Qt 4.7 / QML 1, lines over stdin/stdout | release notes: **not tested on the device** (0.1.0 in its title, 0.2.0 to 0.6.0 in the notes; 0.1.1 says nothing). Take it as build and code reference, not as proof |
+| [Fluesterwind](https://github.com/smatkovi/fluesterwind) | `presage`/libsignal daemon | Qt 4.7 | README: runs on N9 and N950 (version 1.3) |
+| [harbour-briar](https://github.com/smatkovi/harbour-briar) | Briar/Bramble reimplementation, static musl | Qt + Messages | README: running and tested on an N9 and an N950; the MeeGo interface only looked at by hand |
+| [harbour-sagswien](https://github.com/smatkovi/harbour-sagswien) | `sagswien-fetch`, static, **rustls** | Qt (Sailfish and N9) | README: on the N9 this program fetches the data |
+| [nachrichtenbruecke](https://github.com/smatkovi/nachrichtenbruecke) | Telepathy connection manager | stock Messages | README: running against accounts on the N9; also says delivery into Messages and sending from it are not yet checked |
 
 ## 3. Toolchain recipe (from `n9-osmkarte/tools/`)
+
+This is what that project's build scripts do; it is not a tested-on-phone claim about the app.
 
 Needs a Linux host (the musl.cc toolchains are Linux x86_64 binaries — use a
 container or VM on macOS). Rustup target plus C cross compilers for crates with
@@ -78,8 +84,10 @@ rustflags = [
 
 - Verify: `file <bin>` → `ELF 32-bit LSB executable, ARM, EABI5 … statically linked`;
   `readelf -l <bin> | grep INTERP` → nothing; `readelf -A <bin>` → VFP/NEON as expected.
-- Prefer `rustls` over OpenSSL where possible (no C toolchain/libatomic dance,
-  small static binary); `sagswien-fetch` is the example.
+- `rustls` avoids OpenSSL and `libatomic`, but its usual crypto providers (`aws-lc-rs`, `ring`)
+  still contain C, so keep a C cross compiler (building `ring` here needed clang and the musl
+  headers; `rustls` itself was not built). `sagswien-fetch` uses it (§2). In a Qt 5 app,
+  first consider giving the helper no TLS at all (`helper-process.md` §2).
 - For N9/N950 soft-float static builds swap the target for
   `armv7-unknown-linux-musleabi`, use the `arm-linux-musleabi-cross` toolchain,
   and drop the hard-float/NEON CFLAGS; the `tools/rust.env` in `n9-osmkarte`
@@ -87,9 +95,10 @@ rustflags = [
 
 ## 4. Architecture: Qt UI + Rust service
 
-Two IPC styles are proven:
+Two IPC styles are in use (the first also carries a Go helper that loads and sends on a real N9,
+`helper-process.md` §2; Fluesterwind's README describes the second):
 
-1. **stdin/stdout line protocol** (n9-osmkarte's `osm-dienst`): the Rust service
+1. **stdin/stdout line protocol** (in n9-osmkarte's code): the Rust service
    reads one line per request and writes one line per response; the Qt side
    (`meego/src/Dienst.h`) keeps a `QProcess` and parses lines. Simple, no port,
    no network permissions, dies with the UI.
@@ -132,7 +141,27 @@ stack Rust was also the standard way to get modern TLS (as in the apps above).
   this skill) and put Rust behind the line protocol. Add a `QProcess` service
   wrapper in C++ so QML only sees a clean object/signal API.
 
-## 6. Caution
+## 6. Kernel support: not promised upstream, runs on a real N9 (checked 1 Jan 2027)
+
+- [Platform support](https://doc.rust-lang.org/rustc/platform-support.html) lists
+  `armv7-unknown-linux-musleabi`/`hf` as Tier 2 without host tools and names no kernel version.
+- The [2022 announcement](https://blog.rust-lang.org/2022/08/01/Increasing-glibc-kernel-requirements/)
+  raised the Linux minimum from 2.6.32 to 3.2, and says that for tier 2 or 3 targets with no
+  distributed toolchain the requirement is not accurately tracked. So the documents do not settle
+  whether a given toolchain's binary runs on the N9.
+- **Seen on a real N9** (1 Jan 2027, kernel `2.6.32.54-dfl61-20121301`, `armv7l`): Rust 1.100.1
+  programs, static musl hard-float, `target-cpu=cortex-a8`, start and run: threads and channels,
+  random numbers, clocks and sleep, file write/sync/rename, a child process, tokio (epoll, timers,
+  worker threads, loopback) and a Unix socket pair. A large encryption library with a SQLite
+  store starts, creates a store and runs.
+- Not part of that run: networking beyond loopback, DNS, TLS. Test again after changing the
+  toolchain or adding a crate that calls the kernel in new ways.
+- Beforehand the same list ran under `qemu-arm` patched to refuse newer system calls
+  (`testing-without-a-phone.md` §8), where the refused `clock_gettime64`, `getrandom`, `statx` and
+  `accept4` were fallen back from.
+- What crypto costs on the phone in Rust, Go, ring and OpenSSL: `helper-process.md` §6.
+
+## 7. Caution
 
 - Do not mix a static musl binary with glibc shared libraries in one process —
   that is why the helper stays a separate process.

@@ -78,7 +78,7 @@ under `/opt/qt5`.
 | GStreamer & GLib / PulseAudio | ✅ underneath QtMultimedia | Link `gstreamer-0.10` / `pulse` only if you really need raw APIs; verify dev headers in the sysroot. |
 | QmSystem (energy, device mode, backlight, time) | ❌ not listed | `Qt.application.active`, `QScreen`, QtSensors start/stop, `QTimer`, D-Bus if needed. |
 | Resource Policy (`libresourceqt`) | ❌ not listed | No resource-app-class support in the Qt 5 port; apps are ordinary windows. |
-| Events Feed / Notification API / Transfer UI / In-App Analytics / NDEF Push | ❌ not listed | Qt 4 platform APIs. Use in-app banners/inbox, in-app transfer progress/cancel; no analytics/NFC push. |
+| Events Feed / Notification API / Transfer UI / In-App Analytics / NDEF Push | ❌ not listed | Qt 4 platform APIs. Use in-app banners/inbox, in-app transfer progress/cancel; no analytics/NFC push. A system notification over D-Bus: `notifications.md` (not tested from an app). |
 | Accounts-Qt / SignOn / GConf | ❌ not listed | App-private accounts & `QSettings`/JSON/SQLite. |
 | FCam | ❌ not listed | QtMultimedia `Camera` (primary 8 MP / secondary VGA; `GRP::video`). |
 | Telepathy-Qt4 | ❌ not listed | Messaging integration in the stock app is done by external daemons/pybridge on Qt 4; not available to Qt 5 apps. |

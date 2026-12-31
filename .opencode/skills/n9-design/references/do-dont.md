@@ -1,15 +1,15 @@
 # Do / Don't — learn from concrete N9 screens
 
-Two sides of the same chat-app concept. The **Do** examples come from a polished Harmattan-style
-messaging app; the **Don't** examples are real screens (dark-theme ports) that break the N9 rules
-in ways that are easy to make in QML. Look at the bundled images in `../assets/do-dont/`, then
+The rules here apply to any N9 app; a messaging app serves as the worked example. The **Do**
+examples come from a polished Harmattan-style app of that kind; the **Don't** examples are real
+screens (dark-theme ports) that break the N9 rules in ways that are easy to make in QML. Look at the bundled images in `../assets/do-dont/`, then
 read the reasons and the fixes.
 
 | File | Shows |
 |---|---|
-| `../assets/do-dont/do-chat-list.png` | **DO** — chat list, light theme |
-| `../assets/do-dont/do-chat-view.png` | **DO** — conversation view, light theme |
-| `../assets/do-dont/dont-crowded-compose-bar.png` | **DON'T** — crowded compose bar, gradient "Offline · Retry" pill, loose back button (photo of the N9) |
+| `../assets/do-dont/do-chat-list.png` | **DO** — list screen (chats), light theme |
+| `../assets/do-dont/do-chat-view.png` | **DO** — detail view with mixed content (a conversation), light theme |
+| `../assets/do-dont/dont-crowded-compose-bar.png` | **DON'T** — crowded bottom input bar, gradient "Offline · Retry" pill, loose back button (photo of the N9) |
 
 Other Don't examples below (giant ALL-CAPS titles, tinted background + "Refresh" header button,
 clipped Verify buttons + giant white textarea, cramped settings with oversized slider, colliding
@@ -18,7 +18,7 @@ for text-only agents.
 
 ---
 
-## 1. DO — chat list (`do-chat-list.png`)
+## 1. DO — list screen (`do-chat-list.png`, a chat list)
 
 **Why it reads as a native N9 app:**
 
@@ -55,7 +55,7 @@ colour or via the platform header) + `ListView` with a 2-line delegate; text use
 Text.ElideRight`; badges are small rounded `Rectangle`s with `radius: height/2`; the bottom tab
 bar is its own component; avatar colours come from a fixed per-chat palette.
 
-## 2. DO — conversation view (`do-chat-view.png`)
+## 2. DO — detail view with mixed content (`do-chat-view.png`, a conversation)
 
 - **Header respects the content.** Left: a rounded "Чаты" back capsule (the N9 back/up
   affordance); centre: contact name **Light 32** with a small accent "в сети" (online) status
@@ -80,12 +80,12 @@ bar is its own component; avatar colours come from a fixed per-chat palette.
 `radius: 18` and a small tail item; time/ticks a `Row`; composer = white `TextField` capsule plus
 two `ToolIcon`s; the screen is a pushed `Page` so the swipe and Back behave normally.
 
-## 3. DON'T — crowded compose bar / gradient pill (`dont-crowded-compose-bar.png`)
+## 3. DON'T — crowded input bar / gradient pill (`dont-crowded-compose-bar.png`)
 
-A real N9 photo of a dark chat port. What is wrong:
+A real N9 photo of a dark-theme port (a chat app). What is wrong:
 
 - **A giant full-width gradient capsule "Offline · Retry"** sits like a banner-button above the
-  composer. It reads as a primary action, is the widest element on screen, and has no obvious
+  input bar. It reads as a primary action, is the widest element on screen, and has no obvious
   dismissal. Offline state is not a headline CTA.
 - **Ad-hoc control row:** a tiny diamond-icon rounded-square button, a very wide bright-white
   input pill, and a "Send" button squeezed against the right edge — three unrelated shapes in
@@ -93,39 +93,39 @@ A real N9 photo of a dark chat port. What is wrong:
 - **A floating back-arrow square button** sits alone below the composer, duplicating navigation
   that should live in the toolbar / rely on the Swipe. There is no page toolbar at all.
 - **No margins, no hierarchy, poor contrast.** Controls touch the screen edges and the status
-  area; the bright white field glows against pure black; previous bubbles use inconsistent
+  area; the bright white field glows against pure black; previous items use inconsistent
   images/emoji and odd timestamps ("You · 31 Dec 02:27").
-- **Header truncates the contact name** to "A VERY LONG GROUP …" — title case lost.
+- **Header truncates the contact name** to "A VERY LONG GROUP …" (a title) — title case lost.
 
-**Fix:** standard `Page` with title + `ToolBarLayout` (Back bottom-left, Menu bottom-right, or
-the standard sheet header Cancel/Send). Composer = 16 px side margins, full-width white capsule
+**Fix:** standard `Page` with a `PageHeader` + `ToolBarLayout` (Back bottom-left, Menu bottom-right, or
+the standard sheet header Cancel/Send). Input bar = 16 px side margins, full-width white capsule
 `TextField` (hint text inside, paperclip inside the field, mic as one `ToolIcon` outside).
-Offline/error = `InfoBanner` (dark rounded toast, one short line, optional Retry action) or an
-inline row — never a stretched gradient button. Input focus shows the accent outline; Send is
+Offline/error = `InfoBanner` (dark rounded toast, one short line, information only — it cannot
+carry an action) or an inline row with a Retry `Button` — never a stretched gradient button. Input focus shows the accent outline; Send is
 enabled only when there is text.
 
-## 4. DON'T — giant ALL-CAPS list titles ("A VERY LONG GROUP CHAT TITLE")
+## 4. DON'T — giant ALL-CAPS list titles
 
-A dark chat-list screenshot where:
+A dark list screenshot (a chat list) where:
 
-- Chat titles are set in **oversized bold all-caps** ("A VERY LONG GROUP CHAT TITLE",
+- Row titles are set in **oversized bold all-caps** ("A VERY LONG GROUP CHAT TITLE",
   "Note to self"), wrapping onto two lines and dominating the row. It reads like a desktop
   headline list, not a Harmattan list.
 - **No usable hierarchy:** every title competes; previews ("Sam: ok", "You: Photo") are
   tiny, low-contrast grey and get clipped at the bottom of the screen.
-- **Inconsistent avatars:** a round emoji avatar with a small "M" badge for one chat while the
+- **Inconsistent avatars:** a round emoji avatar with a small "M" badge for one row while the
   list otherwise implies letter avatars — shape and styling vary row to row.
 - Times float mid-row ("00:22") without a caption alignment column.
 
 **Fix:** title = `Label { font.pixelSize: 26; font.bold: true; elide: Text.ElideRight;
-maximumLineCount: 1 }` in sentence case exactly as the chat is named; preview = 22 Light grey,
+maximumLineCount: 1 }` in sentence case exactly as the item is named; preview = 22 Light grey,
 one line with ellipsis; time + badge in a fixed right column. All avatars 64 px squircles from
 one palette (letter, glyph or photo); presence dot overlay only. Never apply `font.capitalization:
 Font.AllUppercase` to list titles and never use 32 px+ in list rows.
 
 ## 5. DON'T — tinted background, "Refresh" pill in header, round letter avatar
 
-A light-theme screenshot of the top of a chat list:
+A light-theme screenshot of the top of a list (a chat list):
 
 - **Whole surface is tinted pink/lavender** instead of the cool light-grey "blanco" canvas — the
   app looks like it's on the wrong theme.
@@ -134,7 +134,7 @@ A light-theme screenshot of the top of a chat list:
   the Action Menu — not as a permanent headline button; the header title "Chats" also reads
   thin grey, lower-contrast than the button.
 - **Search field** is a plain white capsule that visually merges with the tinted background.
-- **Round uploader avatar "H"** (circle) contradicts the squircle shape language; the chat title
+- **Round uploader avatar "H"** (circle) contradicts the squircle shape language; the row title
   is ALL CAPS truncated as "A VERY LONG GROUP CHA..." with mixed casing; "31 Dec" sits awkwardly.
 
 **Fix:** use the theme background colour from `com.nokia.meego 2.0`, never a custom pastel;
@@ -187,7 +187,7 @@ Another dark settings crop:
   touching the previous block**; its subtitle "Automatic. Try Classic if chats are missing."
   wraps under a **">" chevron floating far right, vertically unaligned**.
 - **"Background sync" title collides with the previous subtitle's second line**, and its own
-  subtitle "Off. New messages arrive while MeeBeeper is …" is cut off at the screen bottom.
+  subtitle "Off. New messages arrive while the app is …" is cut off at the screen bottom.
 - Everything is bold white on black with little differentiation between titles, values and
   descriptions; no dividers.
 
@@ -225,8 +225,8 @@ values, never for body text; a chevron sits with its row, not outside it.
 8. Let long forms/settings **scroll** (`Flickable`/`ListView`) above the keyboard; keep actions
    inside margins and reachable; enable Send/Verify/Save only when the input is valid.
 9. Mark rows with **quiet cues** (accent left bar for pinned/unread, small check for read,
-   muted icon); keep rich message content inside the bubble grammar (timestamps, ticks, reply
-   quote bar, photo time pill, reactions, voice waveform).
+   muted icon); keep rich content inside its item's container (in a conversation, the bubble:
+   timestamps, ticks, reply quote bar, photo time pill, reactions, voice waveform).
 10. Verify on a 480×854 screen: nothing touches the edges, nothing is clipped, the swipe still
     exits from all four edges, the keyboard leaves the action visible.
 
@@ -259,9 +259,9 @@ values, never for body text; a chevron sits with its row, not outside it.
 | Giant caps titles | `Label { font.pixelSize: 26; font.bold: true; maximumLineCount: 1; elide: Text.ElideRight; text: name }` (no `capitalization: Font.AllUppercase`) |
 | Title touching subtitle / next row | explicit `Column { spacing: 4 }` for title+subtitle and `spacing: 12` between rows; wrap groups in a `Flickable`/`ListView` |
 | Clipped button / text | put form in `Flickable`, use `anchors.left/right` + `margins: 16`, never fixed widths wider than 480; `maximumLineCount` + elide |
-| Gradient "Offline · Retry" banner | `InfoBanner { text: qsTr("No connection"); }` + optional `Button` in content; `InfoBanner` in the `Page` |
+| Gradient "Offline · Retry" banner | `InfoBanner { text: qsTr("No connection"); visible: scale > 0 }` as a child of the `Page`, plus a Retry `Button` in the content if needed |
 | White input in dark theme | `TextField { id: field; anchors { left: parent.left; right: parent.right; margins: 16 } }` — theme handles the capsule; hint via `placeholderText` |
-| Refresh in header | pane `BusyIndicator { running: syncing }` in the view header, or `MenuItem { text: qsTr("Refresh") }` in the Action Menu |
+| Refresh in header | pane `BusyIndicator { running: syncing; visible: running }` in the view header, or `MenuItem { text: qsTr("Refresh") }` in the Action Menu |
 | Custom slider knob | use `Slider { width: parent.width - 32; minimumValue: 0; maximumValue: 100 }`, never style the handle |
 | Wrong avatar shape | `Image` clipped to a squircle mask / `Rectangle { radius: 14 }` letter tile, 64 px, same for every row |
 | Mixed button styles | positive: `Button` in the accent style / filled capsule; negative: outlined capsule; same arrangement in every sheet (`Cancel` left, verb right) |

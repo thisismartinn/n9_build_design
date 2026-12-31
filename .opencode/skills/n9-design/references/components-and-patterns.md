@@ -3,7 +3,8 @@
 Verified against `zsavajji/qt5-harmattan` (`sample-app/main.qml`, `docs/developing.md`) and
 `zsavajji/mt-components` (`qmldir`s, `showcase/qml/`, `AGENTS.md`). When a property is not shown
 here, inspect the installed module (`qt5-meego-components` or `mt-components/imports/`) before
-using it — do not guess.
+using it — do not guess. Before writing QML also read `qml-pitfalls.md` (what the real components do
+that these snippets cannot show).
 
 ## Imports
 
@@ -11,7 +12,7 @@ using it — do not guess.
 import QtQuick 2.0            // Qt 5.15 runtime for Harmattan
 import com.nokia.meego 2.0    // Harmattan components (Qt 5 port of Qt Quick Components)
 import QtQuickComponents.Mt 1.0          // optional Meltemi widgets (vendor from mt-components)
-import QtQuickComponents.Mt.Theme 1.0
+import QtQuickComponents.Mt.Theme 1.0 as MtTheme   // qualified: com.nokia.meego has its own `Theme`
 import QtQuickComponents.Mt.Style 1.0
 import QtFeedback 5.0         // ThemeEffect haptics, if used
 ```
@@ -23,26 +24,28 @@ QML is compiled into the binary with `CONFIG += qtquickcompiler` (qmake) or Quic
 Root and navigation:
 - `PageStackWindow` — root window; draws the status bar; `initialPage: Page { … }`; has
   `pageStack` (`push(page)`, `pop()`); `theme.inverted` (bindable).
-- `Page` — `title` (header), `tools: ToolBarLayout { … }`, content children; `Page.status`
-  (`PageStatus.Active` / `PageStatus.Inactive`).
+- `Page` — `tools: ToolBarLayout { … }`, `orientationLock`, content children; `Page.status`
+  (`PageStatus.Active` / `PageStatus.Inactive`). It has **no `title`**.
+- `PageHeader` — `text`, `color`, `textColor`; a child at the top of the page. Anchor content below it.
 - `ToolBarLayout`, `ToolIcon` (`iconId: "toolbar-back"`, `"toolbar-view-menu"`; `onClicked`).
 - `Menu` + `MenuLayout` + `MenuItem` (`text`, `onClicked`) — opened from a ToolIcon, usually
   anchored to the bottom-right menu icon.
 
 Content:
 - `Label` (`text`, `font.pixelSize`, …), `TextField` (`placeholderText`, `text`, `width`),
-  `TextArea`, `Button` (`text`, `onClicked`, `enabled`), `ButtonLayout`/`ButtonRow` for dialog
-  button rows, `Switch` (`checked`), `Slider`, `ProgressBar`, `BusyIndicator`, `ScrollDecorator`.
+  `TextArea`, `Button` (`text`, `onClicked`, `enabled`), `ButtonRow`/`ButtonColumn` for groups of
+  buttons, `Switch` (`checked`), `Slider`, `ProgressBar`, `BusyIndicator`, `ScrollDecorator`.
 - Dialogs: `QueryDialog` (`titleText`, `message`, `acceptButtonText`, `rejectButtonText`,
   `onAccepted`/`onRejected`), `SelectionDialog` (`titleText`, `model`, `selectedIndex`,
-  `onAccepted`), `CommonDialog` (`titleText`, `content`, `buttons`), `InfoBanner` (`text`,
-  `show()`). Verify property names in the module if unsure.
-- `Screen` attached property for orientation control (`Screen.allowedOrientations`,
-  `Screen.Portrait`, `Screen.Landscape`, …) — also usable as `MeeGo.Screen.Portrait` when the
-  import is aliased (`import com.nokia.meego 2.0 as MeeGo`).
+  `onAccepted`), `Dialog` (custom content), `Sheet` (`acceptButtonText`, `rejectButtonText`,
+  `content`), `InfoBanner` (`text`, `show()`; no signal to handle a tap). Verify property names in
+  the module if unsure. There is no `CommonDialog`, `TabBar` or `ButtonLayout` type here.
+- Orientation: `Page.orientationLock` (`PageOrientation.Automatic`, `LockPortrait`,
+  `LockLandscape`). `Screen` is a module singleton, not an attached property; a page overwrites
+  `screen.allowedOrientations` when it activates.
 - `theme` context object: `Binding { target: theme; property: "inverted"; value: dark.checked }`.
 
-### Verified minimal skeleton (from the official sample)
+### Minimal skeleton (adapted from the official sample)
 
 ```qml
 import QtQuick 2.0
@@ -50,20 +53,23 @@ import com.nokia.meego 2.0
 
 PageStackWindow {
     initialPage: Page {
-        title: qsTr("My app")
         tools: ToolBarLayout {
             ToolIcon { iconId: "toolbar-view-menu"; anchors.right: parent.right; onClicked: menu.open() }
         }
+        PageHeader { id: header; text: qsTr("My app") }
         Column {
-            anchors { left: parent.left; right: parent.right; top: parent.top; margins: 16 }
+            anchors { left: parent.left; right: parent.right; top: header.bottom; margins: 16 }
             spacing: 16
-            Label { text: qsTr("Title"); font.pixelSize: 32 }
             TextField { width: parent.width; placeholderText: qsTr("Type here") }
             Button { text: qsTr("Say hello"); onClicked: banner.show() }
             Row { spacing: 16; Switch { id: dark } Label { text: qsTr("Inverted theme"); anchors.verticalCenter: parent.verticalCenter } }
         }
         Binding { target: theme; property: "inverted"; value: dark.checked }
-        InfoBanner { id: banner; text: qsTr("Hello from Qt ") + Qt.application.version }
+        InfoBanner {
+            id: banner
+            text: qsTr("Hello from Qt ") + Qt.application.version
+            z: 100; y: header.height + 8; visible: scale > 0    // idle banners take taps otherwise
+        }
         Menu {
             id: menu
             MenuLayout { MenuItem { text: qsTr("Quit"); onClicked: Qt.quit() } }
@@ -77,12 +83,13 @@ PageStackWindow {
 ```qml
 Page {
     id: detailPage
-    title: qsTr("Details")
     tools: ToolBarLayout {
         ToolIcon { iconId: "toolbar-back"; anchors.left: parent.left; onClicked: pageStack.pop() }
         ToolIcon { iconId: "toolbar-view-menu"; anchors.right: parent.right; onClicked: pageMenu.open() }
     }
-    // content…
+    PageHeader { id: header; text: qsTr("Details") }
+    // content anchored to header.bottom…
+    Menu { id: pageMenu; MenuLayout { MenuItem { text: qsTr("About") } } }
 }
 // push: pageStack.push(detailPage)   pop: pageStack.pop()
 ```
@@ -93,14 +100,13 @@ Only attach one toolbar per page (either `tools:` with both icons, or inherit vi
 ```qml
 Page {
     id: listPage
-    title: qsTr("Items")
     tools: ToolBarLayout {
         ToolIcon { iconId: "toolbar-back"; anchors.left: parent.left; onClicked: pageStack.pop() }
     }
+    PageHeader { id: header; text: qsTr("Items") }
     ListView {
         id: list
-        anchors.fill: parent
-        anchors.topMargin: 8
+        anchors { left: parent.left; right: parent.right; top: header.bottom; bottom: parent.bottom }
         clip: true
         model: myModel                    // ListModel / QAbstractListModel
         delegate: Item {
@@ -112,14 +118,17 @@ Page {
                 Image { source: model.iconSource; width: 40; height: 40; anchors.verticalCenter: parent.verticalCenter; sourceSize.width: 40; sourceSize.height: 40 }
                 Column {
                     anchors.verticalCenter: parent.verticalCenter
-                    Label { text: model.title; font.pixelSize: 26 }
-                    Label { text: model.subtitle; font.pixelSize: 20 }
+                    width: parent.width - 52
+                    Label { text: model.title; font.pixelSize: 26; width: parent.width; textFormat: Text.PlainText
+                            wrapMode: Text.NoWrap; maximumLineCount: 1; elide: Text.ElideRight }
+                    Label { text: model.subtitle; font.pixelSize: 20; width: parent.width; textFormat: Text.PlainText
+                            wrapMode: Text.NoWrap; maximumLineCount: 1; elide: Text.ElideRight }
                 }
             }
             MouseArea { anchors.fill: parent; onClicked: { pageStack.push(detailPage); } }
         }
-        ScrollDecorator {}
     }
+    ScrollDecorator { flickableItem: list }      // sibling, not a child of the list
 }
 ```
 For Meltemi-styled rows use `mt-components`: `ListItem`, `ListActionItem`, `ListIconItem`,
@@ -129,24 +138,33 @@ For Meltemi-styled rows use `mt-components`: `ListItem`, `ListActionItem`, `List
 
 ```qml
 Page {
-    title: qsTr("Settings")
+    PageHeader { id: header; text: qsTr("Settings") }
     Flickable {
-        anchors.fill: parent
+        id: flick
+        anchors { left: parent.left; right: parent.right; top: header.bottom; bottom: parent.bottom }
+        clip: true
         contentHeight: col.height + 32
         Column {
             id: col
             anchors { left: parent.left; right: parent.right; top: parent.top; margins: 16 }
             spacing: 18
-            Row {
-                width: parent.width
-                Label { text: qsTr("Dark theme"); anchors.verticalCenter: parent.verticalCenter; width: parent.width - darkSwitch.width }
-                Switch { id: darkSwitch; anchors.right: parent.right; onCheckedChanged: appSettings.dark = checked }
+            Item {
+                width: parent.width; height: 64
+                Label { text: qsTr("Dark theme"); anchors.verticalCenter: parent.verticalCenter; width: parent.width - darkSwitch.width - 16 }
+                Switch {
+                    id: darkSwitch
+                    anchors { right: parent.right; verticalCenter: parent.verticalCenter }
+                    property bool ready: false
+                    Binding { target: darkSwitch; property: "checked"; value: appSettings.dark }   // survives taps
+                    onCheckedChanged: if (ready && checked !== appSettings.dark) appSettings.dark = checked
+                    Component.onCompleted: ready = true
+                }
             }
             Label { text: qsTr("Volume") }
             Slider { width: parent.width; minimumValue: 0; maximumValue: 100; value: 50 }
         }
-        ScrollDecorator {}
     }
+    ScrollDecorator { flickableItem: flick }
 }
 ```
 
@@ -160,23 +178,25 @@ QueryDialog {
     acceptButtonText: qsTr("Delete")
     rejectButtonText: qsTr("Cancel")
     onAccepted: deleteItem()
+    visible: status !== DialogStatus.Closed     // a closed dialog still takes taps
 }
 SelectionDialog {
     id: picker
     titleText: qsTr("Choose an option")
     model: ListModel { ListElement { name: "One" } ListElement { name: "Two" } }
     onAccepted: apply(selectedIndex)
+    visible: status !== DialogStatus.Closed
 }
-InfoBanner { id: banner; text: qsTr("Saved") }
+InfoBanner { id: banner; text: qsTr("Saved"); visible: scale > 0 }
+// all three are direct children of the Page, never inside a Column or Row
 ```
 
 ### Orientation, states, haptics
 
 ```qml
 Page {
-    // lock orientation when the layout requires it (verify enum names in the module):
-    // Screen.allowedOrientations: Screen.Portrait
-    BusyIndicator { anchors.centerIn: parent; running: loader.status === Loader.Loading }
+    orientationLock: PageOrientation.LockPortrait    // only when the layout requires it
+    BusyIndicator { anchors.centerIn: parent; running: loader.status === Loader.Loading; visible: running }
     Label { visible: list.count === 0 && !busy; anchors.centerIn: parent; text: qsTr("Nothing here yet") }
     // retry: Button { text: qsTr("Try again"); onClicked: reload() }
 }
@@ -187,6 +207,9 @@ import QtFeedback 5.0
 ThemeEffect { id: tap; effect: ThemeEffect.Press }     // play on key presses/selection
 // MouseArea { onClicked: { tap.play(); … } }
 ```
+A static import makes the page depend on QtFeedback. To keep the page loading without the module,
+create the effect at run time (`qml-pitfalls.md` §21). Neither way stops `play()` from segfaulting
+under qemu: in qemu tests, set the effect to `null` (reproduced under qemu).
 
 ## Meltemi (`mt-components`) — extra widgets & alternative look
 
