@@ -2,7 +2,7 @@
 name: N9 Harmattan Design (UX & UI)
 description: Use when designing, reviewing, wireframing, or implementing UI/UX for the Nokia N9 / N950 (MeeGo 1.2 Harmattan) — Harmattan swipe model, PageStackWindow/com.nokia.meego 2.0 components, Meltemi (mt-components) widgets, 480×854 layouts, icons, typography, motion, haptics, performance budgets (SGX530 / 1 GB), and design reviews of QML screens.
 metadata:
-  version: "1.8.0"
+  version: "1.9.0"
 ---
 
 # Designing great apps for the Nokia N9 (MeeGo Harmattan)
@@ -32,6 +32,7 @@ Default implementation stack: Qt 5.15 Harmattan (`import QtQuick 2.0`,
 | `references/do-dont.md` + `assets/do-dont/` | **Concrete Do / Don't visual examples**: two well-made screens, a list and a detail view from a messaging app (`do-chat-list.png`, `do-chat-view.png`) broken down element-by-element, plus six real "don't" screens (crowded input bar & gradient "Offline · Retry" pill photo, giant ALL-CAPS titles, tinted background + header Refresh pill, clipped Verify buttons + white textarea slab, cramped settings + giant slider knob, colliding settings rows) with the exact QML fixes. |
 | `references/qml-pitfalls.md` | **What the real `com.nokia.meego 2.0` does that you would not guess** (blank page, black screen, swallowed taps, overlapping rows, dead page stack), each with symptom, cause, fix, check and evidence level. Read before writing QML. |
 | `references/long-lists-and-text-input.md` | Long live lists, text input and viewers: keeping the reading position, stick-to-end, row and item sizing, pop-ups, honest states, full-screen viewer, picture decode limits, an automated layout checker. |
+| [Reader and account flows](references/reader-and-account-flows.md) | Guidance on wrapping tags, source selection, sign-in feedback, optional usernames and resume tests. |
 | `references/checklists.md` | Screen-spec template (ASCII wireframe), 31-point design-review checklist, anti-patterns, sign-off rubric. |
 
 ## Component traps that break real screens
@@ -192,6 +193,11 @@ no @2x, no 1080p art. `InfoBanner` for transient confirmations; system banners a
 device announcements. Full-bleed media when the content is the hero; otherwise 16 px margins.
 
 ## 5. States, content and messaging
+
+For [readers and accounts](references/reader-and-account-flows.md), sketch the
+longest metadata row with a thumbnail. Show controls for the selected source
+and current session only. Distinguish a valid pasted link from a verified
+sign-in. Test launcher resume and live status indicators on the phone.
 
 - **States** (`patterns-and-copy.md` §4–6):
   - **Empty:** first-run → educational content + start action; user-cleared → centred simple
