@@ -45,7 +45,7 @@ Localisation: <30–50 % extra width; long-string test>
 | # | Check | Pass condition |
 |---|---|---|
 | 1 | **Swipe-safe** | No control, slider, carousel or drawer relies on dragging from a screen edge; flicks used inside content. |
-| 2 | **Status bar untouched** | `PageStackWindow` draws it; no custom status bar or hiding except justified full-screen content. Check a clock change, Wi-Fi after resume and tap to open the system menu. |
+| 2 | **Status bar untouched** | `PageStackWindow` draws it; no custom status bar or hiding except justified full-screen content. Clock refresh workaround in place (`qml-pitfalls.md` §22). Check a clock change, Wi-Fi after resume and tap to open the system menu. |
 | 3 | **Back/Menu placement** | Back bottom-left, Action Menu bottom-right on every page that needs them; no close button. |
 | 4 | **Backstack** | Top-level page has no Back; every deeper page has it; Back returns to the previously viewed screen (history, not hierarchy); returning to top clears history. |
 | 5 | **Navigation structure** | One consistent model: tab bar ≤5 nav-only options (no actions/New in tabs, sticky per-tab state) or drill-down or 4 tabs + persistent Back (inactive at top level, historical within tab). ≤3 levels. |

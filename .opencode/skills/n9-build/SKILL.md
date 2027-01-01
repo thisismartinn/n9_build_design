@@ -2,7 +2,7 @@
 name: N9 Harmattan Build (Qt 5 + TLS 1.3)
 description: Use when building, packaging, deploying or troubleshooting apps for the Nokia N9 / N950 (MeeGo 1.2 Harmattan PR1.3) — especially Qt 5.15 Harmattan (zsavajji/qt5-harmattan), com.nokia.meego 2.0, mt-components, testing under qemu without a phone, Go or Rust static helper services, system notifications, modern web content (WebMee), armel .deb packaging, Aegis credentials/manifests, SDK/Docker setup, SSH deploy, TLS 1.3 (OpenSSL 3.5) networking, or the legacy Qt 4 / TLS 1.2 fallback.
 metadata:
-  version: "1.7.1"
+  version: "1.8.0"
 ---
 
 # Building apps for the Nokia N9 (MeeGo Harmattan PR1.3)
@@ -11,6 +11,14 @@ Default target for new work: **Qt 5.15 on stock Harmattan** via
 [`zsavajji/qt5-harmattan`](https://github.com/zsavajji/qt5-harmattan) — Qt Quick 2, the
 `com.nokia.meego 2.0` components, and **QtNetwork with OpenSSL 3.5 / TLS 1.3** built in.
 Qt 4.7.4 + `com.nokia.meego 1.1` is only a legacy fallback.
+
+## Every app with a status bar: the clock stands still
+
+**Seen on a real N9:** with `com.nokia.meego` on the Qt 5 runtime the status bar keeps the time from app
+start. **Every app that shows the bar needs the workaround** (confirmed working on a phone): call the
+bar item's private `queryPixmap` slot when the app becomes active, just after each minute while active
+and when the bar reappears. Cause, C++ example and what to re-check after a runtime update:
+`references/status-bar-clock.md`.
 
 ## Read these first
 
@@ -26,9 +34,11 @@ Qt 4.7.4 + `com.nokia.meego 1.1` is only a legacy fallback.
 | `references/pocketjs.md` | **PocketJS on the N9 (status)**: Rust `no_std` core + QuickJS UI runtime, what the closed PR #300 N9 port built (Qt 4 MeeGo Touch + GLES2, custom `armv7-nokia-n9-eabihf` target, ARMEL `.deb`), offline checks vs. missing hardware validation, why main's `linux-kms`/fbdev host doesn't fit Harmattan, and options to revive it or port to Qt 5.15. |
 | `references/testing-without-a-phone.md` | **What can be checked without a device, and what cannot**: evidence levels and a verification record, faithful stand-ins, compiling every page against the real `com.nokia.meego` under qemu, driving taps and popups in a turned window, ARM unit tests, an old-kernel substitute, flood tests, a log a phone user can send, a self-test bundle for the phone. |
 | `references/helper-process.md` | **A helper process behind the Qt UI**: Go 1.22.x on kernel 2.6.32, HTTP tunnelled through Qt, line-protocol robustness, plaintext sweep, size and memory budgets, crypto times on a real N9 (Go, Rust, ring, OpenSSL). |
-| `references/notifications.md` | System notification with banner, sound and action through the session bus (`dbus-send`), seen on a real N9; what is not tested. |
-| `references/network-and-storage.md` | Qt re-sends POST/PUT by itself; what to keep queued; bounded sync responses; flash write rates. |
-| `references/toolchain-and-packaging.md` | SDK build traps on Ubuntu 24.04, headless Nokia SDK install, `-lrt`, checking ARM packages from x86. |
+| `references/status-bar-clock.md` | **The status bar clock stands still**: symptom, cause in the runtime source, workaround with a C++ example. |
+| `references/audio.md` | Ogg/Opus voice messages: static decoder-only libopus, own Ogg reader, limits. |
+| `references/notifications.md` | System notification with banner, sound and action through the session bus (`dbus-send`), seen on a real N9; own sound and silent profile (not verified). |
+| `references/network-and-storage.md` | Qt re-sends POST/PUT by itself; what to keep queued; bounded sync responses; flash write rates; telling Wi-Fi from mobile data. |
+| `references/toolchain-and-packaging.md` | SDK build traps on Ubuntu 24.04, headless Nokia SDK install, `-lrt`, checking ARM packages from x86, stripping, `~test` versions. |
 | `scripts/check-qml-qemu.sh` | Compiles QML files against the real `com.nokia.meego` under `qemu-arm-static` and flags name clashes. |
 | `templates/hello-qt5/` | Minimal working qmake Qt 5 app (QML + `com.nokia.meego 2.0`, icon, `.desktop`, `.aegis`, `.pro`). Copy and rename. |
 | `scripts/package-deb.sh` | Builds a gzip-compressed armel `.deb` with `digsigsums` and optional `_aegis`, exactly per the official recipe. |
@@ -55,6 +65,9 @@ Details and fixes are in the references.
    From the Go release notes (`qemu-user` cannot test this); a 1.22.12 helper has run on a real N9.
 6. **Host tests passing says nothing about the phone.** State the evidence level
    (`references/testing-without-a-phone.md` §1).
+7. **The status bar clock stands still** in every app until refreshed (`references/status-bar-clock.md`).
+8. **Ogg/Opus does not play** with the phone's decoders (likely: none for Opus); decode in the app
+   (`references/audio.md`).
 
 ## 1. Non-negotiable facts
 
@@ -388,6 +401,8 @@ Qt 4.7.4 + `com.nokia.meego 1.1` needs the bundling approach in
 | Camera/video fails to open | Missing `GRP::video` credential in `_aegis` (append with `ar q` after `dpkg-deb`). |
 | Positioning returns `AccessError` | Missing `Location` credential. |
 | Contacts read fails `PermissionsError` | Missing `TrackerReadAccess` credential. |
+| Status bar clock does not move | `MWindowState::active()` is never set in the Qt 5 port: `references/status-bar-clock.md`. |
+| Ogg/Opus audio does not play | No Opus decoder (likely): static libopus in the app, `references/audio.md`. |
 | TLS error in Qt 5 app | Runtime not installed / `QT += network` missing / wrong Qt used; check `/opt/qt5/ssl/certs`; log `QSslSocket::sslLibraryVersionString()`. |
 | App needs modern web content / a WebView | Qt 5 runtime has no WebView/QtWebKit/QtWebEngine. Use **WebMee** as the browser app, or reuse its engine protocol + XComposite→GLES2 texture approach in your own shell (`references/webmee.md`); simple links go to the stock browser (needs TLS 1.2 patch). Do not promise an embedded WebView in a Qt 5 app. |
 | App cannot use maps/BLE | Not provided by this Qt 5 runtime — choose a QML tile view (e.g. `n9-osmkarte` approach); BLE is unsupported by BlueZ 4 (classic Bluetooth only). |

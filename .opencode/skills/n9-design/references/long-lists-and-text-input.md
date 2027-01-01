@@ -226,3 +226,29 @@ function check(item, out) {
   `references/testing-without-a-phone.md`). A passing run does not prove the phone's layout: fonts,
   theme sizes and component internals differ.
 - **Evidence:** host only.
+
+## 12. Pictures inside a live list
+
+- **Symptom:** rows jump while someone reads; memory grows with every picture scrolled past.
+- **Cause:** the row takes its height from the loaded image; every delegate loads its picture.
+- **Fix:**
+  - **Reserve the picture's box before loading**, from the width and height in the metadata, clamped to
+    a maximum.
+  - **Never change the height of a row that is on screen.** A failed load shows its placeholder in the
+    same box; if a picture is to be given up, do it after the row has left the screen.
+  - Load inline media **only for rows on or very near the screen**, while the app is active, a few (or
+    one) at a time.
+  - Cap decoded bytes in memory (3 MiB was used), decode to the drawn size off the UI thread, and
+    release everything when the page closes. Make automatic loading a setting if it costs mobile data.
+
+```qml
+Item {
+    width: Math.min(320, meta.width)
+    height: Math.round(width * meta.height / Math.max(1, meta.width))   // known before any download
+    Image { anchors.fill: parent; source: model.thumb; asynchronous: true
+            sourceSize.width: parent.width; fillMode: Image.PreserveAspectFit }
+}
+```
+
+  Bound the ratio too (a very tall picture), and have a fixed box for missing or zero sizes.
+- **Evidence:** host and qemu only; scrolling and memory on a phone were not measured.

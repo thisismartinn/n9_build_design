@@ -93,3 +93,28 @@ done
 
 **Evidence:** the checks are host only (both traps above reproduced with bash, 1 Jan 2027); the
 recipe's package has run on a real N9.
+
+## 5. Strip the binary in the package
+
+An unstripped Qt 5 app carries symbols the phone does not need. On one app with compiled QML, stripping
+took about 580 KB off (3.04 MB to 2.45 MB). Strip the **copy that goes into the package**, so the build
+tree keeps symbols for debugging:
+
+```sh
+install -D -m755 build/app "$S/opt/app/bin/app"
+"$WORK/cross/bin/arm-none-linux-gnueabi-strip" "$S/opt/app/bin/app"   # before gendigsigsums
+```
+
+**Evidence:** host measurement.
+
+## 6. Test builds with `~`
+
+dpkg sorts `~` before anything, even the end of the string: `1.2.0~test1` is **lower** than `1.2.0`. So
+a test build handed out as `x.y.z~test1` is upgraded by the final `x.y.z`, and `~test2` upgrades
+`~test1`.
+
+```sh
+dpkg --compare-versions 1.2.0~test1 lt 1.2.0 && echo ok
+```
+
+**Evidence:** host only.

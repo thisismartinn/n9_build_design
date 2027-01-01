@@ -42,3 +42,24 @@ dbus-send $N.removeNotification uint32:$NUID uint32:<notificationId>
 the lock screen shows, and `updateNotification`. Keep an in-app banner or inbox until your app has
 sent one on a phone. This is not the Qt 4 Notification/Events Feed API, which the Qt 5 runtime does
 not ship (`api-map.md`).
+
+## A sound of your own (inferred from source and packaging; not verified on a phone)
+
+- An event type does not name a sound file. It is a file in
+  `/usr/share/meegotouch/notifications/eventtypes/<type>.conf` whose `feedbackId=` picks a system
+  feedback, for example:
+
+```ini
+iconId=/usr/share/icons/hicolor/80x80/apps/example80.png
+feedbackId=chat
+persistent=true
+userRemovable=true
+```
+
+- For your own sound, package a **second type without `feedbackId`**, use it when the user has chosen
+  your sound, and play the sound from the app after `addNotification` succeeds.
+- You then have to respect the profile yourself: `com.nokia.profiled`, object `/com/nokia/profiled`,
+  method `get_profile` on the session bus. Play only for a profile known to ring (`general` and
+  `outdoors` were assumed to; `silent` and `meeting` not). If the call fails, fall back to the type with
+  the system sound.
+- The app must be running to play it. If it is about to exit, use the type with the system sound.

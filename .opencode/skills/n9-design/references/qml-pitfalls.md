@@ -29,6 +29,7 @@ clashes) and `n9-build` → `references/testing-without-a-phone.md` (taps, popup
 | Sheet or text area behaves oddly | 14–16 |
 | Slow or blank page during a transition, dead navigation | 17–20 |
 | Page fails because of haptics or audio | 21 |
+| Status bar clock does not move | 22 |
 
 ---
 
@@ -222,7 +223,9 @@ InfoBanner { z: 100; y: header.height + 8; visible: scale > 0 }
   remote URL.
 - **Cause:** `Label` has `wrapMode: Text.Wrap`, so `elide` alone leaves several lines; and it is a
   `Text` with `textFormat: AutoText`. `InfoBanner` exposes only its `text`, so its label cannot be
-  switched to plain.
+  switched to plain. The same goes for **dialogs**: `QueryDialog` draws `titleText` and `message`
+  in plain `Text` items with no `textFormat` (so `AutoText`) and offers no property to change it; check
+  any other component that shows your string.
 - **Fix:** app components for one-line and plain text; use them for every string from outside.
 
 ```qml
@@ -232,14 +235,17 @@ Label { wrapMode: Text.NoWrap; maximumLineCount: 1; elide: Text.ElideRight; text
 // PlainLabel.qml
 Label { textFormat: Text.PlainText }
 
-// banner text from outside
-banner.text = String(message).replace(/</g, "\u2039")
+// banner and dialog text from outside: these cannot be switched to plain, so remove the markup opener
+function plain(s) { return String(s).replace(/</g, "\u2039") }
+banner.text = plain(message)
+deleteDialog.message = plain(qsTr("Delete %1?").arg(senderName))
 ```
 
 - **Catch it:** a gate that rejects bare `Text`/`Label` for outside strings; the host layout checker
   in `long-lists-and-text-input.md`.
 - **Evidence:** overlaps seen on a real N9; defaults reproduced under qemu; the remote fetch was
-  seen on a host with stand-ins.
+  seen on a host with stand-ins. The dialog case is inferred from the component source, not seen on a
+  device.
 
 ## 11. `Button` is 322 px wide whatever its text
 
@@ -446,7 +452,8 @@ Connections {
   there). Creating the effect works, so the crash comes only at `play()`, with a static import and
   with run-time creation alike, and `try`/`catch` cannot catch it. Decoders come from the phone's
   GStreamer 0.10: the SDK sysroot has Ogg, Vorbis, FLAC, Speex and WAV elements and **no Opus**, MP3,
-  AAC or AMR one, so what plays is known only on a phone.
+  AAC or AMR one, so what plays is known only on a phone. Ogg/Opus did not play on a real N9 and did
+  once decoded in the app (`n9-build` → `references/audio.md`).
 - **Fix:** create haptics at run time and keep the effect in a property, so the page still loads
   without the module. This does **not** stop the qemu crash: a qemu test sets the property to `null`
   before anything plays. Put the player in its own file behind a `Loader`; show a "cannot play this
@@ -475,4 +482,17 @@ ls $SYSROOT/usr/lib/gstreamer-0.10 | grep -Ei 'opus|vorbis|flac|speex|wav|mp3|aa
 - **Evidence:** reproduced under qemu: a static and a run-time `ThemeEffect` both loaded and then
   segfaulted at `play()`; with the property set to `null` the file ran to its end; a run-time import
   of a missing module was caught; an Ogg/Opus file ended in "No decoder available" with the SDK's
-  GStreamer. Playback on a phone is untested.
+  GStreamer.
+
+---
+
+## 22. The status bar clock stands still
+
+- **Symptom:** the clock in every app's status bar keeps the time from app start.
+- **Cause:** the bar is a copy of the system's pixmap, refreshed only while `MWindowState::active()` is
+  true, which the Qt 5 port never sets (`platformWindow.active` does not change either).
+- **Fix:** from C++, invoke the bar's `queryPixmap` slot when active, after each minute and when the bar
+  reappears: `n9-build` → `references/status-bar-clock.md`. QML alone cannot call a private slot
+  reliably; do not draw your own status bar instead.
+- **Evidence:** symptom and workaround seen on a real N9; cause inferred from the source. A runtime
+  update may fix it.

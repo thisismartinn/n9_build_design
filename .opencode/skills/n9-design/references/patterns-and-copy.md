@@ -227,3 +227,30 @@ possible: **Save / Cancel**, **Add / Cancel**, **Send / Cancel**, **Connect / Ca
   intermittent or **"paused" state**: provide a **persistent control** that enables Swipe (e.g.
   a pause button), and always give a **clear visual indication** that Swipe is available (graphic
   or informative transition).
+
+## 14. Settings pages: information and wording
+
+**Information must not look like a setting.** An explanation, a limit or a status set as a list row
+looks tappable, and people tap it. Write it as dim, wrapped description text under the control or group
+it explains: no row height, divider, chevron or press highlight.
+
+```qml
+Label {
+    width: parent.width
+    wrapMode: Text.Wrap
+    textFormat: Text.PlainText
+    font.pixelSize: 20
+    color: "#8c8c8c"      // your theme's secondary text colour; check it in both themes
+    text: qsTr("Changes apply the next time you open the app.")
+}
+```
+
+**Say what it does for the person.** No internal words (cache, daemon, API, token, polling): write
+"Keep screen on", "The display stays lit while this page is open. Uses more battery." rather than
+"Disable display blanking". Do not claim more than the code does.
+
+**Subtitles fit two lines at 480 px, and test it.** Check every page in portrait with the real strings
+and padded ones; a layout checker (`long-lists-and-text-input.md` §11) or screenshots at 480 × 854 will
+find the cut one. Shorten the copy before shrinking the type.
+
+**Evidence:** design rules; the checks were run on a host only.

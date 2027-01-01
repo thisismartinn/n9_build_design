@@ -117,3 +117,17 @@ void markDirty(int delayMs) {            // the earliest deadline wins
 ```
 
 - **Evidence:** bytes measured on a host; flash write time on the N9 was not measured.
+
+## 5. Wi-Fi or mobile data? Qt cannot tell
+
+- **Cause (inferred from source):** the runtime ships without the NetworkManager and ConnMan bearer
+  plugins, and Qt 5.15's generic plugin skips WLAN interfaces and does not identify mobile data, so
+  `QNetworkConfiguration::bearerType()` cannot be used for "only on Wi-Fi" choices.
+- **Fix:** ask Harmattan's connection daemon, `com.nokia.icd2` on the **system** bus (object
+  `/com/nokia/icd2`, same interface name): connect to the `state_sig` signal, then call `state_req`,
+  whose reply is the number of signals that will answer (0 = not connected). A signal with eight
+  arguments describes one connection: the fourth is the network type (Wi-Fi types begin with `WLAN`),
+  the sixth the network id, the last the state (2 = connected). The header is `icd/dbus_api.h`.
+- Treat anything unknown, including a failed call, as **not Wi-Fi**. Do not store or log network ids.
+- **Evidence:** not verified on a phone, and neither is whether an installed app needs an Aegis
+  credential for this call.

@@ -92,22 +92,21 @@ If deleting saved credentials fails, say so and offer a retry.
 - Watch a minute roll over. Change Wi-Fi while the app is behind another
   window, return, and compare the clock and indicators with the system.
   Tap the bar to check that the system menu still opens.
-- Keep `PageStackWindow` in charge of the status bar. In the examined Qt 5
-  port the component reads a shared pixmap and uses XDamage notifications
-  while active. If the image freezes, check focus and visibility transitions.
-  Prefer event-driven updates. If testing a foreground refresh fallback,
-  stop it in the background and measure its effect on battery life.
+- Keep `PageStackWindow` in charge of the status bar, and add the clock
+  refresh: in the examined Qt 5 port the bar is not updated after start
+  ([pitfall 22](qml-pitfalls.md)). Stop the refresh in the background.
   Treat private component methods as version-specific implementation details.
 
 ## Evidence and limits
 
 Reviewed 1 January 2027. A device photo showed clipped tags and metadata.
-A separate device report described stale indicators. The cause of the
-stale indicators and the effectiveness of a refresh fallback remain
-unconfirmed. Desktop tests with simulated replies covered source switching
+A separate device report described stale indicators. Later the same day
+a stopped clock and a refresh through `queryPixmap` were confirmed on a
+real N9; the cause is read from source. Desktop tests with simulated replies covered source switching
 and profile labels. Verify touch handling, live authorization and system
 updates on hardware.
 
 The [Qt 5 Harmattan component patches](https://github.com/zsavajji/qt5-harmattan/tree/cbeeec95e36c8c156abdd002db2fc09df2e63cf0/patches/qt-components)
-and the patched `mdeclarativestatusbar.cpp` in the SDK document how this
-runtime receives status updates.
+and the patched `mdeclarativestatusbar.cpp` in the SDK show how this
+runtime is meant to receive status updates; `mwindowstate.cpp` shows why
+it does not.

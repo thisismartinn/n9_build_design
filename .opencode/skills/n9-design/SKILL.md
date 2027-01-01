@@ -2,7 +2,7 @@
 name: N9 Harmattan Design (UX & UI)
 description: Use when designing, reviewing, wireframing, or implementing UI/UX for the Nokia N9 / N950 (MeeGo 1.2 Harmattan) — Harmattan swipe model, PageStackWindow/com.nokia.meego 2.0 components, Meltemi (mt-components) widgets, 480×854 layouts, icons, typography, motion, haptics, performance budgets (SGX530 / 1 GB), and design reviews of QML screens.
 metadata:
-  version: "1.9.0"
+  version: "1.10.0"
 ---
 
 # Designing great apps for the Nokia N9 (MeeGo Harmattan)
@@ -15,6 +15,16 @@ with the phone: **no chrome wars, no edge-swipe conflicts, no fake iOS/Android p
 Default implementation stack: Qt 5.15 Harmattan (`import QtQuick 2.0`,
 `import com.nokia.meego 2.0`), optional Meltemi widgets from `mt-components`
 (`import QtQuickComponents.Mt 1.0`). Build/package/deploy: load the **`n9-build`** skill.
+
+## Every screen with a status bar: the clock stands still
+
+**Seen on a real N9:** on the Qt 5 runtime the status bar keeps the time from app start, so an app that
+follows the "leave the status bar to the system" rule shows a wrong clock. Plan the workaround
+(confirmed working on a phone) for every app: `references/qml-pitfalls.md` §22, code in `n9-build` →
+`references/status-bar-clock.md`. A runtime update may fix it; check first.
+
+Label every claim: **seen on a real N9**, **reproduced under qemu**, **host only** or **inferred**
+(read from source). Levels: `n9-build` → `references/testing-without-a-phone.md` §1.
 
 ## Read these first
 
@@ -45,6 +55,10 @@ Seen on a real N9 or reproduced under qemu; fixes and snippets in `references/qm
   `InfoBanner`: `visible: scale > 0`. Otherwise invisible items take taps.
 - No dialog or banner inside a `Column` / `Row`.
 - `InfoBanner` carries no action; `Label` wraps and renders markup by default; `Button` is 322 px wide.
+- Received text (names, messages) in a dialog or banner can render as rich text, and an image tag can
+  fetch over the network (inferred from component source): sanitise it; in your own labels force
+  `Text.PlainText`.
+- The status bar clock does not update by itself (§22).
 - Lock orientation per page with `Page.orientationLock`.
 
 ## 1. The five principles (Nokia's own)
@@ -193,6 +207,12 @@ no @2x, no 1080p art. `InfoBanner` for transient confirmations; system banners a
 device announcements. Full-bleed media when the content is the hero; otherwise 16 px margins.
 
 ## 5. States, content and messaging
+
+- **Information must not look like a setting:** dim wrapped description text, not a list row.
+- **Settings copy** says what it does for the person, without internal words; subtitles fit two lines
+  at 480 px, and that is tested (`patterns-and-copy.md` §14).
+- **Pictures in lists:** reserve the height before loading, never resize a row on screen, load only
+  near the screen with a memory cap (`long-lists-and-text-input.md` §12).
 
 For [readers and accounts](references/reader-and-account-flows.md), sketch the
 longest metadata row with a thumbnail. Show controls for the selected source
