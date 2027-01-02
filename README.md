@@ -76,8 +76,13 @@ an armel .deb. Add a TLS diagnostic that proves TLS 1.3 and explain how to deplo
 ```
 Using @n9-design, review this main.qml against the Harmattan checklist and fix the layout.
 ```
-More context for larger jobs: `docs/meego-bb7-porting-prompt.md` (a full prompt for porting a
-BlackBerry OS 7 app to Qt 5 Harmattan with TLS).
+More context for larger jobs:
+
+- `docs/n9-porting-assessment-prompt.md` — a **general, app-agnostic prompt** to read any app
+  (Android, iOS, Symbian, J2ME, web/PWA/Electron, Flutter/React Native, desktop, or a mod) and
+  assess whether it can be brought to the N9 with Qt 5.15 and these skills/requirements.
+- `docs/meego-bb7-porting-prompt.md` — a full prompt for porting a BlackBerry OS 7 app to
+  Qt 5 Harmattan with TLS.
 
 ## Repository layout
 
@@ -126,6 +131,7 @@ BlackBerry OS 7 app to Qt 5 Harmattan with TLS).
 docs/
 ├── n9-meego-development-guide.md            # developer library, toolchains, packaging, skills
 ├── n9-2026-resources.md                     # ecosystem: guides, mirrors, apps, TLS, transfers…
+├── n9-porting-assessment-prompt.md          # general prompt: read any app → N9 feasibility verdict
 └── meego-bb7-porting-prompt.md              # full LLM prompt for BB OS 7 → Qt 5 Harmattan port
 scripts/verify.sh, scripts/verify.py         # repo validation (CI runs these)
 install.sh                                   # copy skills to global/project/other agents

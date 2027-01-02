@@ -209,6 +209,7 @@ Tips: use **USB 2.0** ports and the original cable; close Nokia Suite/Phoenix; o
 - **Rust on Harmattan** — static `musl` helper daemons (`armv7-unknown-linux-musleabihf`, `-C target-cpu=cortex-a8`) behind a Qt/QML UI, as in smatkovi's apps (Fluesterwind, Briar and `sagswien-fetch` are described by their author as running on the N9; `n9-osmkarte` releases say untested on the device); musl.cc toolchain + `libatomic` recipe and IPC/packaging notes — see `.opencode/skills/n9-build/references/rust-on-harmattan.md`. Project: https://github.com/smatkovi/n9-osmkarte
 - **PocketJS (Rust + QuickJS UI runtime)** — https://github.com/pocket-nexus/pocketjs — MIT; N9 port PR #300 (HalfSweet, Aug 2026) built offline with a Qt 4 MeeGo Touch/GLES2 host + custom `armv7-nokia-n9-eabihf` target, but was closed unmerged on 3 Dec 2026 (404 commits behind, hardware validation pending); no N9 target in main — see `.opencode/skills/n9-build/references/pocketjs.md`.
 - **TLS 1.2 patch for apps (Qt 4 bundling guide)** — `.opencode/skills/n9-build/references/qt4-tls12-bundling-guide.md` (bundled in this repo; OpenSSL 1.0.2u + patched `libQtNetwork.so.4.7.4` + CA bundle under `/opt/<app>/lib`). Device-level patch: WunderWungiel v0.0.2 (see §4).
+- **General LLM prompt — read any app (Android, iOS, Symbian, J2ME, web/PWA/Electron, Flutter/React Native, desktop, mod) and assess bringing it to the N9** — `docs/n9-porting-assessment-prompt.md`.
 - **LLM prompt for cloud env + BB OS 7 → Harmattan Qt 5 port + TLS** — `docs/meego-bb7-porting-prompt.md`.
 
 ---

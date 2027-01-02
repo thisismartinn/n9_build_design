@@ -36,6 +36,8 @@ This repository ships two agent skills for the **Nokia N9 / N950 (MeeGo 1.2 Harm
 
 - `docs/n9-meego-development-guide.md` — toolchains, docs mirrors, packaging, skills overview
 - `docs/n9-2026-resources.md` — ecosystem links, TLS, file transfer, Wi-Fi, community
+- `docs/n9-porting-assessment-prompt.md` — general prompt to read any app and assess bringing it
+  to the N9 with Qt 5.15 + these skills
 - `docs/meego-bb7-porting-prompt.md` — full prompt for porting a BlackBerry OS 7 app
 - Upstream: <https://n9.mpw.sh/developers/> · <https://github.com/zsavajji/qt5-harmattan> ·
   <https://github.com/zsavajji/mt-components> · <https://wunderwungiel.pl/MeeGo>

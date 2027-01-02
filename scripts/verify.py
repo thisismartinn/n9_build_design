@@ -165,7 +165,7 @@ def check_hygiene() -> None:
 def check_docs() -> None:
     for rel_path in ["README.md", "LICENSE", "AGENTS.md", "CONTRIBUTING.md", "install.sh",
                      "docs/n9-meego-development-guide.md", "docs/n9-2026-resources.md",
-                     "docs/meego-bb7-porting-prompt.md"]:
+                     "docs/n9-porting-assessment-prompt.md", "docs/meego-bb7-porting-prompt.md"]:
         if not (ROOT / rel_path).is_file():
             err(f"missing repo file: {rel_path}")
     for link in [".claude/skills", ".agents/skills"]:
