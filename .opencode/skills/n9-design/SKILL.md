@@ -2,7 +2,7 @@
 name: N9 Harmattan Design (UX & UI)
 description: Use when designing, reviewing, wireframing, or implementing UI/UX for the Nokia N9 / N950 (MeeGo 1.2 Harmattan) — Harmattan swipe model, PageStackWindow/com.nokia.meego 2.0 components, Meltemi (mt-components) widgets, 480×854 layouts, icons, typography, motion, haptics, performance budgets (SGX530 / 1 GB), and design reviews of QML screens.
 metadata:
-  version: "1.10.0"
+  version: "1.11.0"
 ---
 
 # Designing great apps for the Nokia N9 (MeeGo Harmattan)

@@ -131,3 +131,23 @@ void markDirty(int delayMs) {            // the earliest deadline wins
 - Treat anything unknown, including a failed call, as **not Wi-Fi**. Do not store or log network ids.
 - **Evidence:** not verified on a phone, and neither is whether an installed app needs an Aegis
   credential for this call.
+
+## 6. A user's wait is mostly round trips: do them before the tap
+
+- **Symptom:** an action that needs several server answers in a row (look something up, fetch keys,
+  upload, post) takes seconds on the phone, though each step is quick on the host.
+- **Cause:** every request costs its own round trip over TLS. On one N9 small requests took roughly
+  0.3-0.9 s each, and an upload of about 80 KB took 3 s. Emulation with a local server shows none of it.
+- **Fix:** once the user has clearly started (is typing, has picked a file), do the steps that do not
+  depend on the final input. Run the ones that can overlap a long transfer beside it. Keep it safe:
+  - check again at the moment of the real action; the early result only saves work;
+  - one preparation at a time, and have the action wait for a running one instead of repeating it;
+  - throttle, and back off after a failure: typing must not become a request loop;
+  - track what made it stale per object, not with one global counter, or unrelated traffic throws
+    every preparation away;
+  - give it a shorter timeout than the action it serves;
+  - say in your docs if the early step already tells the server or other people something.
+- **Measure first:** log how long each step took (§11 of `testing-without-a-phone.md`) and fix the
+  steps that the phone's own numbers show.
+- **Evidence:** the step timings are from a real N9. The effect of preparing early was tested on a
+  host only.

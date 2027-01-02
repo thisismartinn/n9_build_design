@@ -2,7 +2,7 @@
 name: N9 Harmattan Build (Qt 5 + TLS 1.3)
 description: Use when building, packaging, deploying or troubleshooting apps for the Nokia N9 / N950 (MeeGo 1.2 Harmattan PR1.3) — especially Qt 5.15 Harmattan (zsavajji/qt5-harmattan), com.nokia.meego 2.0, mt-components, testing under qemu without a phone, Go or Rust static helper services, system notifications, modern web content (WebMee), armel .deb packaging, Aegis credentials/manifests, SDK/Docker setup, SSH deploy, TLS 1.3 (OpenSSL 3.5) networking, or the legacy Qt 4 / TLS 1.2 fallback.
 metadata:
-  version: "1.8.0"
+  version: "1.9.0"
 ---
 
 # Building apps for the Nokia N9 (MeeGo Harmattan PR1.3)
@@ -37,7 +37,7 @@ and when the bar reappears. Cause, C++ example and what to re-check after a runt
 | `references/status-bar-clock.md` | **The status bar clock stands still**: symptom, cause in the runtime source, workaround with a C++ example. |
 | `references/audio.md` | Ogg/Opus voice messages: static decoder-only libopus, own Ogg reader, limits. |
 | `references/notifications.md` | System notification with banner, sound and action through the session bus (`dbus-send`), seen on a real N9; own sound and silent profile (not verified). |
-| `references/network-and-storage.md` | Qt re-sends POST/PUT by itself; what to keep queued; bounded sync responses; flash write rates; telling Wi-Fi from mobile data. |
+| `references/network-and-storage.md` | Qt re-sends POST/PUT by itself; what to keep queued; bounded sync responses; flash write rates; telling Wi-Fi from mobile data; shortening a user's wait on slow round trips. |
 | `references/toolchain-and-packaging.md` | SDK build traps on Ubuntu 24.04, headless Nokia SDK install, `-lrt`, checking ARM packages from x86, stripping, `~test` versions. |
 | `scripts/check-qml-qemu.sh` | Compiles QML files against the real `com.nokia.meego` under `qemu-arm-static` and flags name clashes. |
 | `templates/hello-qt5/` | Minimal working qmake Qt 5 app (QML + `com.nokia.meego 2.0`, icon, `.desktop`, `.aegis`, `.pro`). Copy and rename. |

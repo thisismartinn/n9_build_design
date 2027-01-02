@@ -203,6 +203,8 @@ An app started from its icon has no console; "black screen" is all you get.
 - Install a `qInstallMessageHandler` that writes to a rotating file in the app's data directory (two
   files of 128 KiB), redacting tokens, keys and user content.
 - Log counts and milliseconds for start-up, sync, uploads and saves, not data.
+- For a slow action, log one line per step with its duration, and hand the user one `grep` line that
+  picks them out. A few such lines said more than "it takes a long time" and did not match the guesses.
 
 ```cpp
 if (f.size() > kMax) { QFile::remove(old); QFile::rename(cur, old); }
@@ -227,3 +229,12 @@ reporting by forcing a failure.
   notification with no app at all (`notifications.md`).
 - **Evidence:** such a bundle ran on a real N9 on 1 Jan 2027 and all its programs started. Its
   failure reporting was only exercised under qemu.
+
+## 13. A test that stops linking after a raw string was added
+
+- **Symptom:** `undefined reference to 'vtable for TstSomething'` after editing only test code.
+- **Cause:** `moc` wrote an **empty** `.moc` file for the source, without an error. It happened here
+  after adding C++ raw strings (`R"(...)"`) with JSON in them, in the file that declares the class.
+- **Check:** `wc -c` on the generated `.moc`.
+- **Fix:** build that JSON with `QJsonObject` instead, or move the data to another file.
+- **Evidence:** host only (Qt 5.15.13). Which raw strings trip it was not narrowed down.

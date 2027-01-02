@@ -117,6 +117,11 @@ visual feedback while the real page loads.
 **Progress bar** (`ProgressBar`) for determinable progress (downloads, transfers) — can live in
 content, launcher or a sheet. Prefer a determinate bar whenever duration is known.
 
+**The user's own action never turns into a placeholder.** Show what they sent or saved at once and keep
+it on screen while the server's copy comes back. If the copy arrives in a form the app has to process
+first (decrypt, parse, download), keep showing the local one, matched exactly to what was sent; do not
+swap a readable row for "loading" or "unavailable" text.
+
 **System banners** (popup right below the status bar, up to 3 lines + icon) are reserved for
 device/system notifications (low battery etc.) — apps use `InfoBanner` instead.
 **Status bar** indicators (battery, time; operator/network/notifications/transfers/internet/
@@ -248,6 +253,13 @@ Label {
 **Say what it does for the person.** No internal words (cache, daemon, API, token, polling): write
 "Keep screen on", "The display stays lit while this page is open. Uses more battery." rather than
 "Disable display blanking". Do not claim more than the code does.
+
+**A row's description shows the current value.** "Every 15 minutes", "Showing 20 recent items". Where
+the title already says it all ("Pause alerts" beside a switch), leave the description out.
+
+**One outcome, one page.** Settings that together decide one thing (what an alert shows, how often the
+app looks for news, when it stays quiet) belong on one page under group headers, not split over two
+pages with similar names.
 
 **Subtitles fit two lines at 480 px, and test it.** Check every page in portrait with the real strings
 and padded ones; a layout checker (`long-lists-and-text-input.md` §11) or screenshots at 480 × 854 will
